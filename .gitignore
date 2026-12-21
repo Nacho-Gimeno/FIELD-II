@@ -30,3 +30,10 @@ data/processed/
 
 # Large US grade dataset (download separately)
 data/raw/us33/
+
+# Non-public IE figures (never commit)
+private/
+
+# UPV and MIDFIELD student records (download separately, see README)
+data/raw/upv/
+data/raw/midfield/

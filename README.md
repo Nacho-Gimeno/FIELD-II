@@ -39,6 +39,122 @@ python src/model_selection.py # prediction models: temporal tuning and test erro
 python src/final_figures.py   # nine figures of the Final Report, written to figures/final/
 ```
 
+## FIELD-II (extension, branch `field-ii`)
+
+FIELD showed that field of study shapes GPA rankings, and left a question open: are low-grade fields
+graded more strictly, or are their students less prepared? It also asked which ranking rule should
+replace raw GPA. FIELD-II takes both questions to student records from two more university systems
+and to simulation. Results are reported whether or not they support the hypotheses.
+
+```
+python src/normality.py       # study 1: are within-degree GPAs normal, and does it matter?
+python src/selection_rules.py # study 2: selection rules when the truth is known (simulation, about 2 minutes)
+python src/upv_entry.py       # study 3: how much do entrance marks explain? (UPV, Spain)
+python src/shared_courses.py  # study 4: who does better in the same class? (MIDFIELD, US, about 2 minutes)
+```
+
+| Question | Answer |
+|---|---|
+| Does preparation explain why some degrees have lower grades? | Only a small part at UPV: 87-88% of the between-degree variance remains (95% intervals from 54% and 59% upwards) |
+| Do fields differ in grading once the same students are compared in the same courses? | Yes. Engineering, biology, physical sciences, computing and mathematics are the strictest; arts the most lenient |
+| Do percentiles or z-scores fix raw GPA? | They equalise access, but predict who does better in a shared class worse than raw GPA |
+| What works best? | GPA calibrated on shared courses. One published offset per programme keeps about half of its gain |
+
+### Data to download (not committed)
+
+- Study 3: the three zip files of https://doi.org/10.5281/zenodo.17239943 (CC BY 4.0) into `data/raw/upv/`.
+- Study 4: `course.rda`, `term.rda` and `student.rda` from the `data/` folder of
+  https://github.com/MIDFIELDR/midfielddata (CC0) into `data/raw/midfield/`.
+
+### Study 1: normality
+
+Within-degree GPA departs from normality in 9 of 15 Portuguese degrees (Shapiro-Wilk, Bonferroni).
+The z-score and the percentile rule still select almost the same students (Jaccard 0.93).
+Results: `results/normality_stats.json`, `figures/normality_qq.pdf`.
+
+### Study 2: rules under a known truth
+
+200 synthetic universities per scenario, 11 fields each, with the grade effects FIELD estimated for
+Spain. Share of the selected 20% who truly belong there (standard errors below 0.006):
+
+| rule | all grading | all ability | mix | no effect |
+|---|---|---|---|---|
+| Raw GPA | 0.785 | 0.875 | 0.741 | 0.864 |
+| Discipline factor (x1.17, x1.11, x1.05) | 0.708 | 0.687 | 0.670 | 0.659 |
+| Rank within programme | 0.825 | 0.747 | 0.752 | 0.824 |
+| z-score within programme | 0.831 | 0.753 | 0.757 | 0.832 |
+| GPA minus programme mean | 0.861 | 0.767 | 0.773 | 0.859 |
+| Aalto index within programme | 0.825 | 0.747 | 0.751 | 0.824 |
+| Adjusted GPA, one step | 0.800 | 0.877 | 0.765 | 0.866 |
+| Adjusted GPA, iterated (calibrated) | **0.868** | **0.879** | **0.874** | **0.868** |
+
+- Within-programme rules beat raw GPA if field effects are grading, and lose if they are ability.
+  Their value therefore depends on the question studies 3 and 4 address.
+- Only the calibrated GPA is accurate in every scenario. Fixed discipline factors are the least
+  accurate rule in all of them, and widen the gap between degrees in the Portuguese records.
+- H3 is not supported: rank is about as noisy as raw GPA for programmes of 10 or 20 students.
+- This is version 2 of the design. Version 1 used hand-picked parameters, and its results prompted the
+  change; the docstring lists what changed.
+
+Results: `results/selection_rules_*`, `figures/selection_rules.pdf`.
+
+### Study 3: preparation and grades at a Spanish university
+
+23,338 students in 45 degrees with an entrance mark (EvAU) and at least five passed courses.
+
+- **H1 (preparation explains most of the differences) is not supported.** After adjusting for the entrance
+  mark, 88% of the between-degree variance in GPA remains (95% CI 59% to over 100%). Crediting to
+  preparation everything that varies linearly with it between degrees still leaves 87% (54-100%).
+  With failed grades included, the figures are 71% for both (from 41% and 39%).
+- **H2 is rejected.** Among the 15 degrees with the highest entrance marks, a raw GPA ranking selects
+  between 5% and 76% of the students.
+- The remainder is not a measure of strictness: motivation, subject-specific preparation and
+  course design are also in it. Degrees are anonymous, so fields cannot be named.
+- Raw GPA selects students with slightly higher entrance marks (11.27) than percentile (10.96).
+
+Results: `results/upv_entry_stats.json`, `results/upv_degrees_*.csv`, `figures/upv_entry.pdf`.
+
+### Study 4: the same class, different majors
+
+81,091 students in 180 majors at three US universities. 20% of the classes are hidden; each rule ranks
+the students with the rest, and is scored by how often it names the student who got the higher
+grade in a hidden class, over 172,158 pairs of students of different majors.
+
+| rule | accuracy | gain over raw GPA, points (95% CI) | gain in the forward test |
+|---|---|---|---|
+| Calibrated GPA | 77.4% | +1.7 (1.5 to 1.9) | +1.3 |
+| GPA + one offset per major, from shared courses | 76.5% | +0.8 (0.7 to 0.9) | +0.5 |
+| Raw GPA | 75.7% | | |
+| GPA + offset from averages (mean GPA and mean SAT) | 74.6% | -1.1 (-1.3 to -0.9) | -1.2 |
+| z-score within major | 74.4% | -1.3 (-1.5 to -1.2) | -1.5 |
+| GPA minus major mean | 74.4% | -1.4 (-1.5 to -1.2) | -1.5 |
+| Percentile within major | 74.2% | -1.5 (-1.7 to -1.3) | -1.6 |
+
+The forward test ranks students on their first four terms and scores later classes. Conclusions are
+the same in the two universities that record class sections, and in courses where no student's own
+major dominates.
+
+- **H1 is supported.** Relative to their institution, engineering (-0.18 GPA points), biology (-0.13),
+  physical sciences (-0.12), computing (-0.11) and mathematics (-0.09) are graded more strictly;
+  business is near zero (-0.01) and arts the most lenient (+0.18). Mathematics is below business
+  in all three universities.
+- **H2 is supported.** An outside measure agrees: the correlation between a major's mean SAT and its mean
+  GPA is 0.25 with raw GPA and 0.67 with calibrated GPA.
+- **H3 is rejected.** Rules that look only inside a major assume all majors are equally strong.
+- **H4 is partly supported.** The offset keeps about half of the gain. It is one number per programme,
+  computed once from course records; an offset built from published averages alone does not work.
+- In a top-20% selection, raw GPA picks 21% of engineering and 25% of arts students; calibrated GPA
+  picks 33% and 12%.
+
+Limitations: the authors of midfielddata state that it is a **sample for practice, not for research**
+on programmes or students, so the field estimates need the full MIDFIELD database. The gains are
+small in points, although they change one selected student in five. Majors choose their courses,
+and calibration assumes the same leniency for everyone in a class. The order of fields is not universal:
+in FIELD's national Spanish data, business administration (-0.38) has lower grades than mathematics
+(-0.26) after adjusting for entry marks. Results: `results/shared_courses_*`, `figures/shared_courses.pdf`.
+
+Studies 2 to 4 are exploratory: pilots on the same data came before the final scripts.
+
 `src/final_figures.py` must run last. It also needs `src/us_replication.py` to have been run first (see "US replication" below), because Figure 5 reads its tables in `data/processed/`; without the US data, `python src/final_figures.py fig1 fig2 fig3 fig4 fig6 fig7 fig8 fig9` remakes the other figures. Notes for each figure caption are in `figures/final/CAPTIONS.md`.
 
 All scripts use fixed random seeds (42) and write their numbers to `results/` and their figures to `figures/`.

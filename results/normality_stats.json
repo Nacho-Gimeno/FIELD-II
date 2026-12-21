@@ -1,0 +1,34 @@
+{
+  "n_degrees": 15,
+  "n_degrees_shapiro_reject_bonferroni": 9,
+  "median_skewness": 0.5186924918869212,
+  "skewness_range": [
+    -0.023338931220324304,
+    1.0703120127329924
+  ],
+  "median_excess_kurtosis": 0.522111734815971,
+  "share_above_z_cut_range": [
+    0.15517241379310345,
+    0.20833333333333334
+  ],
+  "z_cut": 0.8416212335729142,
+  "k": 741,
+  "n_students": 3703,
+  "students_selected_by_only_one_rule": 25,
+  "jaccard_overlap": 0.9347258485639687,
+  "rate_sd_z_score": 0.01934567979567817,
+  "rate_sd_percentile": 0.004383747758311014,
+  "rate_range_z_score": [
+    0.16091954022988506,
+    0.23809523809523808
+  ],
+  "rate_range_percentile": [
+    0.19047619047619047,
+    0.21052631578947367
+  ],
+  "limitations": [
+    "One polytechnic, first-year GPA only.",
+    "GPA averages approved units only, so it is bounded below at 10/20 by construction.",
+    "Normality tests have high power at these sample sizes; effect sizes and the selection comparison carry the conclusion."
+  ]
+}

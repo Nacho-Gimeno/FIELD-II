@@ -1,0 +1,147 @@
+{
+  "rules": [
+    {
+      "key": "raw",
+      "label": "Raw GPA",
+      "source": "current rule",
+      "data_needed": "GPA"
+    },
+    {
+      "key": "factor",
+      "label": "Discipline factor",
+      "source": "Spanish correction factors",
+      "data_needed": "GPA, branch of programme"
+    },
+    {
+      "key": "rank",
+      "label": "Rank within programme r/(n+1)",
+      "source": "within programme",
+      "data_needed": "class rank, class size"
+    },
+    {
+      "key": "rank_n",
+      "label": "Rank within programme r/n",
+      "source": "within programme",
+      "data_needed": "class rank, class size"
+    },
+    {
+      "key": "minus_mean",
+      "label": "GPA minus programme mean",
+      "source": "FIELD adjusted mark",
+      "data_needed": "GPA, programme mean"
+    },
+    {
+      "key": "zscore",
+      "label": "Within-programme z-score",
+      "source": "added",
+      "data_needed": "GPA, programme mean and SD"
+    },
+    {
+      "key": "aalto",
+      "label": "Aalto academic index within programme",
+      "source": "Aalto University",
+      "data_needed": "GPA, credits, semesters"
+    },
+    {
+      "key": "adj_add",
+      "label": "Adjusted GPA, additive (Caulkins)",
+      "source": "Caulkins et al. 1996",
+      "data_needed": "all course grades"
+    },
+    {
+      "key": "adj_mult",
+      "label": "Adjusted GPA, multiplicative (Caulkins)",
+      "source": "Caulkins et al. 1996",
+      "data_needed": "all course grades"
+    },
+    {
+      "key": "adj_iter",
+      "label": "Adjusted GPA, iterated (calibrated)",
+      "source": "Caulkins et al. 1996",
+      "data_needed": "all course grades"
+    }
+  ],
+  "precision": {
+    "ability_only": {
+      "aalto": 0.7473,
+      "adj_add": 0.8768,
+      "adj_iter": 0.8788,
+      "adj_mult": 0.8764,
+      "factor": 0.6868,
+      "minus_mean": 0.7669,
+      "rank": 0.7475,
+      "rank_n": 0.7475,
+      "raw": 0.8754,
+      "zscore": 0.753
+    },
+    "both": {
+      "aalto": 0.7514,
+      "adj_add": 0.7654,
+      "adj_iter": 0.8741,
+      "adj_mult": 0.7677,
+      "factor": 0.6698,
+      "minus_mean": 0.7728,
+      "rank": 0.7518,
+      "rank_n": 0.7518,
+      "raw": 0.7414,
+      "zscore": 0.7574
+    },
+    "grading_only": {
+      "aalto": 0.8251,
+      "adj_add": 0.8003,
+      "adj_iter": 0.8683,
+      "adj_mult": 0.8012,
+      "factor": 0.7077,
+      "minus_mean": 0.8609,
+      "rank": 0.8252,
+      "rank_n": 0.8253,
+      "raw": 0.7847,
+      "zscore": 0.8313
+    },
+    "none": {
+      "aalto": 0.8242,
+      "adj_add": 0.8659,
+      "adj_iter": 0.8677,
+      "adj_mult": 0.8658,
+      "factor": 0.6586,
+      "minus_mean": 0.8591,
+      "rank": 0.8243,
+      "rank_n": 0.8243,
+      "raw": 0.8641,
+      "zscore": 0.8324
+    }
+  },
+  "worst_case_precision": {
+    "aalto": 0.7473,
+    "adj_add": 0.7654,
+    "adj_iter": 0.8677,
+    "adj_mult": 0.7677,
+    "factor": 0.6586,
+    "minus_mean": 0.7669,
+    "rank": 0.7475,
+    "rank_n": 0.7475,
+    "raw": 0.7414,
+    "zscore": 0.753
+  },
+  "share_with_extra_semester": 0.163,
+  "portugal_sd_selection_rate": {
+    "raw": 0.0888,
+    "factor": 0.186,
+    "rank": 0.0061,
+    "rank_n": 0.006,
+    "minus_mean": 0.0272,
+    "zscore": 0.0187,
+    "aalto": 0.0052
+  },
+  "settings": {
+    "reps": 200,
+    "top_share": 0.2,
+    "seed": 42
+  },
+  "limitations": [
+    "Exploratory: the design was changed after seeing the results of version 1.",
+    "Precision depends on the simulated grading model (additive leniency, 4 of 20 courses shared).",
+    "Holistic criteria other than the Aalto index (languages, motivation) cannot be evaluated with data.",
+    "Fields are mapped to Spanish branches by us; the factor results depend on that mapping."
+  ]
+}
