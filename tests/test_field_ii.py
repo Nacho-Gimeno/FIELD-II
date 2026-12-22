@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import ie_university as iu  # noqa: E402
 import means_only as mo  # noqa: E402
 import shared_courses as sc  # noqa: E402
 import upv_entry as ue  # noqa: E402
@@ -67,6 +68,44 @@ class MeansOnly(unittest.TestCase):
         rng = np.random.default_rng(0)
         e = rng.normal(0, 1, 50)
         self.assertAlmostEqual(mo.grading_share(e, 0.3 * e, np.ones(50)), 0.7)
+
+
+class IEUniversity(unittest.TestCase):
+    def test_field_share_is_one_for_constant_gaps(self):
+        d = pd.DataFrame([{"field": f, "year": y, "mean": 7 + g + 0.1 * (y - 2015)}
+                          for f, g in (("a", 0), ("b", 0.5), ("c", 1)) for y in (2015, 2016, 2017)])
+        self.assertAlmostEqual(iu.field_share(d)["share"], 1)
+
+    def test_top_shares_select_a_fifth_of_graduates(self):
+        d = pd.DataFrame({"field": list("abc"), "year": 2020, "mean": [7, 7.5, 8], "q1": [6.5, 7, 7.5],
+                          "q3": [7.5, 8, 8.5], "graduates": [100, 50, 10]})
+        s = iu.top_shares(d)
+        self.assertAlmostEqual((s["share"] * s["graduates"]).sum() / 160, 0.2)
+        self.assertTrue(s["share"].is_monotonic_increasing)
+
+    def test_ministry_totals_are_not_universities(self):
+        d = pd.DataFrame({"univ": ["IE Universidad", "Universidades Privadas", "Universidades Públicas Presenciales"]})
+        self.assertEqual(iu.real_universities(d)["univ"].tolist(), ["IE Universidad"])
+
+    def test_prediction_ignores_test_years_and_shrinks(self):
+        d = pd.DataFrame([{"univ": u, "field": f, "year": y, "mean": 7 + g * s}
+                          for u, s in (("u", 1), ("v", -1)) for f, g in (("a", -0.5), ("b", 0.5)) for y in (2020, 2021, 2022)])
+        p = iu.prediction(d)
+        # The common pattern cancels out, so the profile is the own deviation times n / (n + 0.25), with n = 2.
+        self.assertAlmostEqual(p.loc[(p["univ"] == "u") & (p["field"] == "b"), "profile"].item(), 0.5 * 2 / 2.25)
+        d.loc[d["year"] == 2022, "mean"] = [5, 9, 9, 5]
+        np.testing.assert_allclose(iu.prediction(d)["profile"], p["profile"])
+
+    def test_individual_matches_one_way_anova(self):
+        n, m, sd = np.array([10, 20, 30, 40]), np.array([7, 7.2, 7.5, 8]), 0.6
+        half = sd * iu.IQR_TO_SD / 2
+        d = pd.DataFrame({"univ": "u", "year": 2020, "field": list("abcd"), "mean": m, "q1": m - half, "q3": m + half, "graduates": n})
+        rng = np.random.default_rng(0)
+        x = [(lambda z: mu + sd * (z - z.mean()) / z.std(ddof=1))(rng.normal(size=k)) for k, mu in zip(n, m)]
+        grand = np.concatenate(x)
+        r = iu.individual(d).iloc[0]
+        self.assertAlmostEqual(r["eta2"], 1 - sum(((g - g.mean()) ** 2).sum() for g in x) / ((grand - grand.mean()) ** 2).sum())
+        self.assertAlmostEqual(r["p"], iu.stats.f_oneway(*x).pvalue)
 
 
 if __name__ == "__main__":

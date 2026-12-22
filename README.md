@@ -52,6 +52,7 @@ python src/selection_rules.py # study 2: selection rules when the truth is known
 python src/upv_entry.py       # study 3: how much do entrance marks explain? (UPV, Spain)
 python src/shared_courses.py  # study 4: who does better in the same class? (MIDFIELD, US, about 2 minutes)
 python src/means_only.py      # study 5: when should the programme mean be subtracted? (about 1 minute; uses the data of 3 and 4)
+python src/ie_university.py   # study 6: the FIELD models applied to IE University (public Ministry tables)
 ```
 
 | Question | Answer |
@@ -61,6 +62,7 @@ python src/means_only.py      # study 5: when should the programme mean be subtr
 | Do percentiles or z-scores fix raw GPA? | They equalise access, but predict who does better in a shared class worse than raw GPA |
 | What works best? | GPA calibrated on shared courses. One published offset per programme keeps about half of its gain |
 | And if programmes share no courses? | Subtracting the programme mean beats raw GPA only if about 60% or more of the differences come from grading; subtracting half of it needs about a third |
+| Does FIELD's result hold inside IE University? | Partly. Field means differ in a stable way, but less than at most Spanish universities, and FIELD predicts them well only for fields with a history at IE |
 
 ### Data to download (not committed)
 
@@ -185,7 +187,42 @@ Ranges cover differences of 0.25 to 1.5 SDs. At 0.1 SD, subtracting the full mea
 The grading share is specific to each university and cannot be learnt from means alone. Results:
 `results/means_only_*`, `figures/means_only.pdf`.
 
-Studies 2 to 4 are exploratory: pilots on the same data came before the final scripts.
+### Study 6: FIELD's models inside IE University
+
+IE University is in the public Ministry tables that FIELD pooled, so the same models can be applied to it alone.
+All figures are for graduates, by Ministry field. FIELD's 89 "universities" include six Ministry totals (such as
+"Universidades Públicas"). Study 6 excludes them and compares IE with the 83 real universities; FIELD's common field
+share is 65% either way.
+
+- **Field means differ in a stable way, but less than elsewhere.** Within a year, the field explains 76% of the
+  variation between IE's field means (71% adjusted for the number of fields; F = 13.5, p < 0.001, 35 field-years).
+  The comparable figure for all universities is 93%, not FIELD's 65%, which counts only the part common to all of them.
+  With the same adjusted measure for every university, IE has 80% against a median of 92% (60th of 76).
+  Fields with a single year (Architecture, Arts, Economics) are left out of the 76%. The test treats years as
+  independent, so the p-value is optimistic.
+- **Prediction works for fields with a history at IE, not in general.** FIELD's shrunk profile, trained on 2015-2021,
+  predicts the 2022-2023 differences with an RMSE of 0.170, against 0.213 if all fields were equal (14 field-years).
+  About half of the squared differences come from one row, Architecture in 2022. Without it the profile is worse than
+  assuming equal fields (0.175 against 0.144). For the 11 rows whose field
+  appears in the training years it is better, with or without Architecture (0.098 against 0.167, and 0.098 against 0.150).
+  The pattern common to all
+  Spanish universities does about as well as IE's own profile (0.174).
+- **They change selection.** In a simulated top 20% by raw grade (2021-2023), the share selected is 18% of
+  Business administration, 21% of Law and 31% of Audiovisual & media. Architecture has 4%, from one year with 30 graduates.
+- **They are a small part of the differences between students:** about 3% of the variance of individual grades at
+  IE, against a median of 21% at 79 universities. In 2021 the differences between fields are not significant (p = 0.12).
+- **IE is among the less unequal universities:** 72nd of 76 by the spread of its field means, and 62nd of 67
+  using only the fields that IE teaches. Part of this may come from missing marks: the Ministry leaves out the marks of many
+  small fields, and IE's lowest field, Architecture, has one only in 2022. That year the spread is 0.30 with it and
+  0.14 without it.
+
+All these shares refer to differences between field means, except the 3%, which is between students.
+The Ministry gives no mathematics mark for IE (there were 16 graduates in 2021-22), so this study says nothing about it.
+Ministry fields group several degrees, and the differences are associations, not proof of stricter grading. The individual
+shares use FIELD's normal approximation from quartiles. Results: `results/ie_*`, `figures/ie_university.pdf`.
+
+Studies 2 to 4 and 6 are exploratory: pilots on the same data came before the final scripts of 2 to 4, and the table of IE
+means had been seen before the questions of study 6 were fixed.
 
 `src/final_figures.py` must run last. It also needs `src/us_replication.py` to have been run first (see "US replication" below), because Figure 5 reads its tables in `data/processed/`; without the US data, `python src/final_figures.py fig1 fig2 fig3 fig4 fig6 fig7 fig8 fig9` remakes the other figures. Notes for each figure caption are in `figures/final/CAPTIONS.md`.
 

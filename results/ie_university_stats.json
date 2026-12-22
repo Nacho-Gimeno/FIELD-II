@@ -1,0 +1,141 @@
+{
+  "Q1_ie": {
+    "share": 0.7632670868590324,
+    "adjusted_share": 0.7069021075397545,
+    "F": 13.541512763368996,
+    "p": 5.653741554982879e-06,
+    "df": [
+      5,
+      21
+    ],
+    "n": 35
+  },
+  "Q1_fields_left_out": [
+    "Architecture",
+    "Arts",
+    "Economics"
+  ],
+  "Q1_all_universities": {
+    "universities": 83,
+    "common_field": 0.6548496706942871,
+    "university_specific_field": 0.27077542088673884,
+    "any_field": 0.9256250915810259
+  },
+  "Q1_as_in_FIELD_with_ministry_totals": {
+    "universities": 89,
+    "common_field": 0.6509065310224701,
+    "university_specific_field": 0.27523856077794057,
+    "any_field": 0.9261450918004107
+  },
+  "Q2": {
+    "n_ie": 14,
+    "n_ie_seen_in_training": 11,
+    "architecture_share_of_squared_deviations": 0.48134853050351456,
+    "ie_rmse_without_architecture": {
+      "equal": 0.14375994948845472,
+      "common": 0.17629228789202725,
+      "profile": 0.17513156432954852
+    },
+    "ie_rmse_without_architecture_seen_in_training": {
+      "equal": 0.14980517650966174,
+      "common": 0.10093193384621832,
+      "profile": 0.09751737217419718
+    },
+    "ie_rmse": {
+      "equal": 0.21315375626416674,
+      "common": 0.174182736551184,
+      "profile": 0.1703476611377395
+    },
+    "ie_rmse_fields_seen_in_training": {
+      "equal": 0.1673572812755981,
+      "common": 0.10247593862283334,
+      "profile": 0.09810081520163716
+    },
+    "ie_correlation": {
+      "common": 0.7265269258120888,
+      "profile": 0.6845124394652937
+    },
+    "all_rmse": {
+      "equal": 0.37002014223141466,
+      "common": 0.224239547617896,
+      "profile": 0.14402597611058934
+    }
+  },
+  "Q3": {
+    "ie_by_year": [
+      {
+        "year": 2019,
+        "fields": 4,
+        "graduates": 608.0,
+        "eta2": 0.027158974814943924,
+        "omega2": 0.02229107952981572,
+        "p": 0.0008361994414441577,
+        "within_sd": 0.7434328054799448
+      },
+      {
+        "year": 2020,
+        "fields": 5,
+        "graduates": 634.0,
+        "eta2": 0.02711932780074059,
+        "omega2": 0.020900160787587746,
+        "p": 0.0016741144174587331,
+        "within_sd": 0.7493218522056108
+      },
+      {
+        "year": 2021,
+        "fields": 6,
+        "graduates": 803.0,
+        "eta2": 0.010994993042901104,
+        "omega2": 0.004784507551420962,
+        "p": 0.11612040224973652,
+        "within_sd": 0.6846721894893665
+      },
+      {
+        "year": 2022,
+        "fields": 6,
+        "graduates": 795.0,
+        "eta2": 0.04809412414379343,
+        "omega2": 0.04201108234985055,
+        "p": 2.4162564706016164e-07,
+        "within_sd": 0.6475122286039682
+      },
+      {
+        "year": 2023,
+        "fields": 8,
+        "graduates": 1020.0,
+        "eta2": 0.055224896303733916,
+        "omega2": 0.04864447751207425,
+        "p": 4.476926136000172e-10,
+        "within_sd": 0.6239685959354808
+      }
+    ],
+    "ie_mean_eta2": 0.03371846322122259,
+    "ie_mean_omega2": 0.027726261546149843,
+    "all_median_eta2": 0.2110070270277378,
+    "all_iqr_eta2": [
+      0.11494055908632753,
+      0.3105857221153797
+    ],
+    "universities": 79,
+    "share_university_years_p_below_0.001": 0.9683734939759037
+  },
+  "Q5": {
+    "universities": 76,
+    "ie_sd": 0.20545264137659675,
+    "median_sd": 0.3646361914307972,
+    "ie_rank_from_most_unequal": 72,
+    "ie_field_share": 0.7968833381146048,
+    "median_field_share": 0.9182223630715962,
+    "ie_field_share_rank": 60,
+    "ie_sd_2022_with_and_without_architecture": [
+      0.29823927753846685,
+      0.1390323703315165
+    ],
+    "same_fields_2021_on": {
+      "universities": 67,
+      "ie_sd": 0.1899063301663618,
+      "median_sd": 0.3028413187592492,
+      "ie_rank_from_most_unequal": 62
+    }
+  }
+}
