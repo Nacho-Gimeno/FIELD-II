@@ -53,6 +53,7 @@ python src/upv_entry.py       # study 3: how much do entrance marks explain? (UP
 python src/shared_courses.py  # study 4: who does better in the same class? (MIDFIELD, US, about 2 minutes)
 python src/means_only.py      # study 5: when should the programme mean be subtracted? (about 1 minute; uses the data of 3 and 4)
 python src/ie_university.py   # study 6: the FIELD models applied to IE University (public Ministry tables)
+python src/level_bound.py     # study 7: how much weaker would an intake have to be? (uses the results of study 3)
 ```
 
 | Question | Answer |
@@ -63,6 +64,7 @@ python src/ie_university.py   # study 6: the FIELD models applied to IE Universi
 | What works best? | GPA calibrated on shared courses. One published offset per programme keeps about half of its gain |
 | And if programmes share no courses? | Subtracting the programme mean beats raw GPA only if about 60% or more of the differences come from grading; subtracting half of it needs about a third |
 | Does FIELD's result hold inside IE University? | Partly. Field means differ in a stable way, but less than at most Spanish universities, and FIELD predicts them well only for fields with a history at IE |
+| How much weaker would an intake have to be to explain a low mean? | It depends mostly on the assumptions: for a gap of 1 SD of grades, between 1.0 and 3.1 SDs of prior level |
 
 ### Data to download (not committed)
 
@@ -221,8 +223,41 @@ The Ministry gives no mathematics mark for IE (there were 16 graduates in 2021-2
 Ministry fields group several degrees, and the differences are associations, not proof of stricter grading. The individual
 shares use FIELD's normal approximation from quartiles. Results: `results/ie_*`, `figures/ie_university.pdf`.
 
-Studies 2 to 4 and 6 are exploratory: pilots on the same data came before the final scripts of 2 to 4, and the table of IE
-means had been seen before the questions of study 6 were fixed.
+### Study 7: how much weaker would the intake have to be?
+
+Means cannot separate strict grading from student level, and neither does this study. It asks how far below the others a
+programme's intake would have to be to produce its lower mean with no difference in grading. The distance is in standard
+deviations (SDs) of prior level within a programme, not in marks of one school system, because students may come from
+the IB, A-levels or national exams. In a linear model the answer is the gap divided by r times the SD of grades, where r
+is the correlation between prior level and grades within a programme.
+
+| correlation r | source | needed for a gap of 1 SD of grades | for half of it |
+|---|---|---|---|
+| 0.32 | UPV, entrance mark, within degrees (study 3) | 3.1 | 1.5 |
+| 0.42 | the same, if the mark has a reliability of 0.6 | 2.4 | 1.2 |
+| 0.60 | 113 IB graduates at a Dutch university college ([Vulperhorst et al. 2018](https://doi.org/10.1080/02602938.2017.1353586), Table 3) | 1.7 | 0.8 |
+| 0.77 | the same, with a reliability of 0.6 | 1.3 | 0.6 |
+| 1 | limit: grades follow prior level exactly | 1.0 | 0.5 |
+
+- **For large gaps the result depends on the assumptions.** We call a difference ordinary if at least 10% of the 45 UPV degrees have a
+  mean entrance mark that far below the others. For a whole gap of 0.75 SD of grades or more, the answer is yes with high
+  correlations and no with low ones, so the bound is not evidence for either explanation.
+- **For small gaps it goes against the grading explanation.** Level alone could explain a gap of 0.5 SD, or half of a gap of
+  1 SD, under every correlation tried. The margin is thin: 5 of 45 degrees in the least favourable case.
+- **Measurement error lowers the bound.** School results measure level with error, so the correlation with real level is higher
+  than the observed one. For A-levels, McManus et al. ([2013](https://doi.org/10.1186/1741-7015-11-243)) estimate 0.81 (95% CI
+  0.50 to 0.94) across all applicants to UK medical schools. It is not in the table because its SDs are those of applicants.
+- **The lower limit is not absolute.** It assumes one slope and one SD of grades for all programmes. A steeper relation between
+  programmes than inside them, or a larger SD in the low programme, would lower it. The mean of a small programme
+  also carries sampling error.
+- UPV admits by entrance mark, so its degrees may differ more than those of other universities.
+- What prior level does not explain is not proof of strict grading: subject difficulty, effort and type of assessment
+  are in it too.
+
+Results: `results/level_bound*`, `figures/level_bound.pdf`.
+
+Studies 2 to 4, 6 and 7 are exploratory: pilots on the same data came before the final scripts of 2 to 4, the table of IE
+means had been seen before the questions of study 6 were fixed, and study 7 reuses results of study 3.
 
 `src/final_figures.py` must run last. It also needs `src/us_replication.py` to have been run first (see "US replication" below), because Figure 5 reads its tables in `data/processed/`; without the US data, `python src/final_figures.py fig1 fig2 fig3 fig4 fig6 fig7 fig8 fig9` remakes the other figures. Notes for each figure caption are in `figures/final/CAPTIONS.md`.
 

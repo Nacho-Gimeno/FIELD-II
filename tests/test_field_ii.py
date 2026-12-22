@@ -8,6 +8,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import ie_university as iu  # noqa: E402
+import level_bound as lb  # noqa: E402
 import means_only as mo  # noqa: E402
 import shared_courses as sc  # noqa: E402
 import upv_entry as ue  # noqa: E402
@@ -106,6 +107,45 @@ class IEUniversity(unittest.TestCase):
         r = iu.individual(d).iloc[0]
         self.assertAlmostEqual(r["eta2"], 1 - sum(((g - g.mean()) ** 2).sum() for g in x) / ((grand - grand.mean()) ** 2).sum())
         self.assertAlmostEqual(r["p"], iu.stats.f_oneway(*x).pvalue)
+
+
+class LevelBound(unittest.TestCase):
+    def test_needed_difference_reproduces_the_gap(self):
+        rng = np.random.default_rng(0)
+        r, s, gap = 0.4, 0.8, 0.3
+        z = rng.normal(size=(2, 400_000))
+        z[1] -= lb.needed_difference(gap / s, r)
+        y = 7 + r * s * z + s * np.sqrt(1 - r ** 2) * rng.normal(size=z.shape)
+        self.assertAlmostEqual(y[0].mean() - y[1].mean(), gap, places=2)
+
+    def test_measurement_error_raises_the_correlation(self):
+        rng = np.random.default_rng(1)
+        level = rng.normal(size=400_000)
+        grade = 0.5 * level + np.sqrt(0.75) * rng.normal(size=level.size)
+        measured = np.sqrt(0.6) * level + np.sqrt(0.4) * rng.normal(size=level.size)
+        self.assertAlmostEqual(float(lb.true_correlation(np.corrcoef(grade, measured)[0, 1], 0.6)), 0.5, places=2)
+        self.assertEqual(float(lb.true_correlation(0.9, 0.6)), 1)
+
+    def test_sampling_margin_matches_simulated_small_programmes(self):
+        rng = np.random.default_rng(2)
+        r, n = 0.6, 20
+        noise = np.sqrt(1 - r ** 2) * rng.normal(size=(100_000, n)).mean(1) / r
+        self.assertAlmostEqual(1.96 * noise.std(), float(lb.sampling_margin(r, n)), places=2)
+
+    def test_verdict_flags_answers_that_change(self):
+        t = pd.DataFrame({"needed_all": [3.0, 1.0], "upv_share_all_low": [0, 0.3], "upv_share_all_high": [0, 0.4]})
+        self.assertTrue(lb.verdict(t)["depends_on_assumptions"])
+        self.assertFalse(lb.verdict(t.assign(upv_share_all_low=0.2, upv_share_all_high=0.3))["depends_on_assumptions"])
+
+    def test_shortfall_is_measured_against_the_other_degrees(self):
+        d = pd.DataFrame({"entry": [8.0, 10.0, 12.0]})
+        np.testing.assert_allclose(lb.shortfalls(d, 2.0), [1.5, 0, -1.5])
+        np.testing.assert_allclose(lb.share_at_least(lb.shortfalls(d, 2.0), [1.0, 2.0]), [1 / 3, 0])
+
+    def test_upv_reference_agrees_with_study_3(self):
+        u = lb.upv_reference()
+        self.assertAlmostEqual(u["grade_sd"], 0.790, places=2)  # measured on the student records
+        self.assertAlmostEqual(u["entry_sd"], 1.425, places=2)
 
 
 if __name__ == "__main__":

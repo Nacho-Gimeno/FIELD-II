@@ -1,0 +1,127 @@
+{
+  "upv": {
+    "r": 0.323868371837686,
+    "grade_sd": 0.7900749797922306,
+    "entry_sd_points_0_14": 1.4248586942469184,
+    "degrees": 45,
+    "share_of_degrees_below_others_by": {
+      "0.25": 0.37777777777777777,
+      "0.5": 0.35555555555555557,
+      "0.75": 0.35555555555555557,
+      "1.0": 0.26666666666666666,
+      "1.5": 0.1111111111111111
+    },
+    "largest_shortfall": 1.9818966881942337
+  },
+  "published": [
+    {
+      "key": "ib",
+      "r": 0.6,
+      "what": "School GPA of 113 IB graduates at a Dutch university college",
+      "source": "Vulperhorst et al. (2018), Table 3, https://doi.org/10.1080/02602938.2017.1353586"
+    },
+    {
+      "key": "a_levels",
+      "r": 0.809,
+      "ci95": [
+        0.501,
+        0.935
+      ],
+      "what": "A-levels, UK medical students: estimated true correlation across all applicants",
+      "source": "McManus et al. (2013), abstract, https://doi.org/10.1186/1741-7015-11-243"
+    }
+  ],
+  "ordinary_share": 0.1,
+  "by_gap": {
+    "0.25": {
+      "all": {
+        "needed_min": 0.25,
+        "needed_max": 0.7719185377116515,
+        "ratio": 3.087674150846606,
+        "ordinary_in_some_scenario": true,
+        "ordinary_in_all_scenarios": true,
+        "depends_on_assumptions": false
+      },
+      "half": {
+        "needed_min": 0.125,
+        "needed_max": 0.38595926885582577,
+        "ratio": 3.087674150846606,
+        "ordinary_in_some_scenario": true,
+        "ordinary_in_all_scenarios": true,
+        "depends_on_assumptions": false
+      }
+    },
+    "0.5": {
+      "all": {
+        "needed_min": 0.5,
+        "needed_max": 1.543837075423303,
+        "ratio": 3.087674150846606,
+        "ordinary_in_some_scenario": true,
+        "ordinary_in_all_scenarios": true,
+        "depends_on_assumptions": false
+      },
+      "half": {
+        "needed_min": 0.25,
+        "needed_max": 0.7719185377116515,
+        "ratio": 3.087674150846606,
+        "ordinary_in_some_scenario": true,
+        "ordinary_in_all_scenarios": true,
+        "depends_on_assumptions": false
+      }
+    },
+    "0.75": {
+      "all": {
+        "needed_min": 0.75,
+        "needed_max": 2.3157556131349546,
+        "ratio": 3.087674150846606,
+        "ordinary_in_some_scenario": true,
+        "ordinary_in_all_scenarios": false,
+        "depends_on_assumptions": true
+      },
+      "half": {
+        "needed_min": 0.375,
+        "needed_max": 1.1578778065674773,
+        "ratio": 3.087674150846606,
+        "ordinary_in_some_scenario": true,
+        "ordinary_in_all_scenarios": true,
+        "depends_on_assumptions": false
+      }
+    },
+    "1.0": {
+      "all": {
+        "needed_min": 1.0,
+        "needed_max": 3.087674150846606,
+        "ratio": 3.087674150846606,
+        "ordinary_in_some_scenario": true,
+        "ordinary_in_all_scenarios": false,
+        "depends_on_assumptions": true
+      },
+      "half": {
+        "needed_min": 0.5,
+        "needed_max": 1.543837075423303,
+        "ratio": 3.087674150846606,
+        "ordinary_in_some_scenario": true,
+        "ordinary_in_all_scenarios": true,
+        "depends_on_assumptions": false
+      }
+    },
+    "1.5": {
+      "all": {
+        "needed_min": 1.5,
+        "needed_max": 4.631511226269909,
+        "ratio": 3.087674150846606,
+        "ordinary_in_some_scenario": true,
+        "ordinary_in_all_scenarios": false,
+        "depends_on_assumptions": true
+      },
+      "half": {
+        "needed_min": 0.75,
+        "needed_max": 2.3157556131349546,
+        "ratio": 3.087674150846606,
+        "ordinary_in_some_scenario": true,
+        "ordinary_in_all_scenarios": false,
+        "depends_on_assumptions": true
+      }
+    }
+  }
+}
