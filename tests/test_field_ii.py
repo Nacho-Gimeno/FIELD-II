@@ -7,6 +7,7 @@ import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import means_only as mo  # noqa: E402
 import shared_courses as sc  # noqa: E402
 import upv_entry as ue  # noqa: E402
 
@@ -53,6 +54,19 @@ class Decomposition(unittest.TestCase):
         self.assertLess(self.make(0)["left_between"], 0.05)
         self.assertLess(self.make(0)["left_within_reliability_1.0"], 0.05)
         self.assertGreater(self.make(2)["left_within_reliability_1.0"], 0.8)
+
+
+class MeansOnly(unittest.TestCase):
+    def test_each_rule_wins_when_its_assumption_holds(self):
+        p = mo.run_cell((mo.SIZES["all 400"], 1.0, "proportional", 20, 0)).mean(0)
+        self.assertGreater(p[0, 0], p[0, 2] + 0.05)   # s = 0: differences are ability, raw GPA wins
+        self.assertGreater(p[-1, 2], p[-1, 0] + 0.05)  # s = 1: differences are grading, minus mean wins
+
+    def test_crossing_and_grading_share(self):
+        self.assertAlmostEqual(mo.crossing(mo.SHARES - 0.44), 0.44)
+        rng = np.random.default_rng(0)
+        e = rng.normal(0, 1, 50)
+        self.assertAlmostEqual(mo.grading_share(e, 0.3 * e, np.ones(50)), 0.7)
 
 
 if __name__ == "__main__":

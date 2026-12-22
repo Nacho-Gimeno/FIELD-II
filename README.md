@@ -51,6 +51,7 @@ python src/normality.py       # study 1: are within-degree GPAs normal, and does
 python src/selection_rules.py # study 2: selection rules when the truth is known (simulation, about 2 minutes)
 python src/upv_entry.py       # study 3: how much do entrance marks explain? (UPV, Spain)
 python src/shared_courses.py  # study 4: who does better in the same class? (MIDFIELD, US, about 2 minutes)
+python src/means_only.py      # study 5: when should the programme mean be subtracted? (about 1 minute; uses the data of 3 and 4)
 ```
 
 | Question | Answer |
@@ -59,6 +60,7 @@ python src/shared_courses.py  # study 4: who does better in the same class? (MID
 | Do fields differ in grading once the same students are compared in the same courses? | Yes. Engineering, biology, physical sciences, computing and mathematics are the strictest; arts the most lenient |
 | Do percentiles or z-scores fix raw GPA? | They equalise access, but predict who does better in a shared class worse than raw GPA |
 | What works best? | GPA calibrated on shared courses. One published offset per programme keeps about half of its gain |
+| And if programmes share no courses? | Subtracting the programme mean beats raw GPA only if about 60% or more of the differences come from grading; subtracting half of it needs about a third |
 
 ### Data to download (not committed)
 
@@ -152,6 +154,36 @@ small in points, although they change one selected student in five. Majors choos
 and calibration assumes the same leniency for everyone in a class. The order of fields is not universal:
 in FIELD's national Spanish data, business administration (-0.38) has lower grades than mathematics
 (-0.26) after adjusting for entry marks. Results: `results/shared_courses_*`, `figures/shared_courses.pdf`.
+
+### Study 5: only programme means are known
+
+Without shared courses, study 4's best rules cannot be computed. Raw GPA then treats every difference
+between programme means as ability, and GPA minus mean treats it as grading. The simulation varies the
+grading share s, the size of the differences (in within-programme SDs) and the size of programmes.
+
+| programme sizes | share s needed for GPA minus mean to beat raw GPA | for GPA minus half the mean (added afterwards) |
+|---|---|---|
+| 20 to 280 students | 57-66% | 31-35% |
+| all 400 | 55-66% | 30-32% |
+| all 20 | 61-96% | 29-49% |
+
+Ranges cover differences of 0.25 to 1.5 SDs. At 0.1 SD, subtracting the full mean almost never helps.
+
+- **H1 is only roughly supported:** the break-even point is above one half in every case.
+- **H2 is supported for small programmes and small differences**, but the point also rises again for very large
+  differences, which we did not predict.
+- **H3 is supported.** At 1 SD the wrong choice between the two rules costs up to 0.34 in precision.
+- **H4 is supported.** Subtracting half is never the worst rule (0 of 396 settings), and its largest loss is
+  about half that of the others at 1 SD (0.15 vs 0.30 raw and 0.34 minus mean).
+- **H5 is supported, against subtracting means.** In the US records s is 8% (95% CI -8% to 20%), and accuracy
+  falls steadily with the part of the mean subtracted: -0.5 points for half, -1.5 for all of it.
+  Fields there do differ in leniency, but strictly graded majors have stronger students, so the
+  two cancel out and the visible differences in mean GPA are mostly not grading.
+- At UPV, 73-84% of the differences are not associated with entrance marks. This is an upper bound for s,
+  not an estimate: other differences between students are in it too.
+
+The grading share is specific to each university and cannot be learnt from means alone. Results:
+`results/means_only_*`, `figures/means_only.pdf`.
 
 Studies 2 to 4 are exploratory: pilots on the same data came before the final scripts.
 
