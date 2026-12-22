@@ -54,6 +54,7 @@ python src/shared_courses.py  # study 4: who does better in the same class? (MID
 python src/means_only.py      # study 5: when should the programme mean be subtracted? (about 1 minute; uses the data of 3 and 4)
 python src/ie_university.py   # study 6: the FIELD models applied to IE University (public Ministry tables)
 python src/level_bound.py     # study 7: how much weaker would an intake have to be? (uses the results of study 3)
+python src/spain_entry_grades.py # study 8: entrance marks and final grades, Mathematics and Business (public Ministry tables)
 ```
 
 | Question | Answer |
@@ -65,6 +66,7 @@ python src/level_bound.py     # study 7: how much weaker would an intake have to
 | And if programmes share no courses? | Subtracting the programme mean beats raw GPA only if about 60% or more of the differences come from grading; subtracting half of it needs about a third |
 | Does FIELD's result hold inside IE University? | Partly. Field means differ in a stable way, but less than at most Spanish universities, and FIELD predicts them well only for fields with a history at IE |
 | How much weaker would an intake have to be to explain a low mean? | It depends mostly on the assumptions: for a gap of 1 SD of grades, between 1.0 and 3.1 SDs of prior level |
+| In Spanish public universities, do Mathematics students enter with higher marks than Business students, and graduate with lower ones? | They enter with higher marks and graduate with slightly higher ones. This does not show that Mathematics is graded more strictly |
 
 ### Data to download (not committed)
 
@@ -256,8 +258,55 @@ is the correlation between prior level and grades within a programme.
 
 Results: `results/level_bound*`, `figures/level_bound.pdf`.
 
-Studies 2 to 4, 6 and 7 are exploratory: pilots on the same data came before the final scripts of 2 to 4, the table of IE
-means had been seen before the questions of study 6 were fixed, and study 7 reuses results of study 3.
+### Study 8: Mathematics and Business administration in Spain
+
+A description of two public Ministry tables, not a new model: mean entrance mark (0-14) of new students and mean final grade
+(0-10) of the graduates of public universities, for the 29 fields.
+
+| | Mathematics & statistics | Business administration | difference |
+|---|---|---|---|
+| Entrance mark, 2019-20 | 11.51 | 8.57 | +2.94 |
+| Final grade, graduates of 2023-24 | 7.20 | 6.97 | +0.23 |
+| Final grade minus the one expected from the entrance mark | -0.30 | -0.37 | +0.08 (95% CI -0.25 to 0.40) |
+
+- **In Spanish public universities, Mathematics receives students with higher entrance marks, and its graduates do not have lower
+  grades.** This holds in the 18 pairs with a graduation course 3 to 6 courses after the entry course (3 is on time in a four-year degree): +1.72 to +3.00 in entrance marks and +0.17 to +0.23 in final grades.
+- **It is not evidence that Mathematics is harder or graded more strictly than Business.** Across the 29 fields the entrance mark
+  says little about the final grade (slope 0.05, r = 0.18, p = 0.34; r between 0.18 and 0.31 in the 18 pairs, never
+  significant). Both fields are below the line, and Business is slightly further below in every pair (by 0.02 to 0.12). The interval of
+  that difference always includes zero, and it only counts the uncertainty of the slope, so the real one is wider.
+  The table is one course later than on time; for on-time graduates (2022-23) the adjusted difference is +0.04 (-0.28 to 0.37).
+- **Other results in this repository point in different directions.** FIELD's adjusted effects also put Business (-0.38) below Mathematics
+  (-0.26). Study 4, which compares the same students in shared courses, finds Mathematics graded more strictly than Business,
+  but in US practice data.
+- **Private universities are not in the comparison**, because there are no entrance marks for them. The difference in final grades there was
+  +0.70, +0.29 and +0.01 in 2021-22 to 2023-24, the only years with a mark for Mathematics. For all universities together it was +0.09 in 2023-24.
+- **Checks.** Counting only on-site public universities changes almost nothing. Without the four health fields the relation disappears (r between
+  -0.04 and 0.08), and Business is 0.15 to 0.27 further below (both groups of universities); the interval still includes zero in every pair.
+
+Limits: the two marks are on different scales; the optional part of the entrance exam raises entrance marks; dropout selects who
+graduates; the tables do not follow the same people; and the pairs of courses overlap, so they are not independent tests. The table of
+entrance marks by field does not say which universities it covers. Its totals are equal to those of the table by university, which lists only
+public ones and not UNED, the distance university, so it probably covers public on-site universities. The final grades in the table include UNED;
+without it the adjusted difference is +0.09 (-0.24 to 0.41). The result is an association between fields, not a test of difficulty.
+Results: `results/spain_entry_grades.*`.
+
+### Official rules that treat grades or fields differently
+
+Context on existing practice, not a recommendation.
+
+- **FPU 2026 doctoral grants** ([procedure, in Spanish](https://www.aei.gob.es/sites/default/files/convocatory_info/assistants/2026-09/01_2_PROCEDIMIENTO%20%20NOTA%20MEDIA%20PONDERADA.pdf)).
+  Half of the difference between the national mean of a field (ISCED code) and the mean of that field at the applicant's university is added to
+  the applicant's mean grade, with a maximum effect of 0.5 points up or down. For Spanish degrees the means come from SIIU, the source
+  used here. If the detailed code cannot be used, broader codes are, and finally the whole university. The rule is designed to correct
+  differences between universities within a field, **not differences between fields**.
+- **Ministry of Education scholarships** ([requirements, in Spanish](https://www.becaseducacion.gob.es/becas-y-ayudas/universidad-grado-master/que-necesitas.html)).
+  From the second year of a degree, students must have passed at least 65% of the credits of the previous year in engineering, architecture and
+  sciences, 80% in health sciences, and 90% in social sciences, law, arts and humanities. The page gives no reason for the difference.
+
+Studies 2 to 4 and 6 to 8 are exploratory: pilots on the same data came before the final scripts of 2 to 4, the table of IE
+means had been seen before the questions of study 6 were fixed, study 7 reuses results of study 3, and the
+headline figures of study 8 had been computed before its script was written.
 
 `src/final_figures.py` must run last. It also needs `src/us_replication.py` to have been run first (see "US replication" below), because Figure 5 reads its tables in `data/processed/`; without the US data, `python src/final_figures.py fig1 fig2 fig3 fig4 fig6 fig7 fig8 fig9` remakes the other figures. Notes for each figure caption are in `figures/final/CAPTIONS.md`.
 

@@ -5,12 +5,14 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 import ie_university as iu  # noqa: E402
 import level_bound as lb  # noqa: E402
 import means_only as mo  # noqa: E402
 import shared_courses as sc  # noqa: E402
+import spain_entry_grades as sg  # noqa: E402
 import upv_entry as ue  # noqa: E402
 
 
@@ -146,6 +148,36 @@ class LevelBound(unittest.TestCase):
         u = lb.upv_reference()
         self.assertAlmostEqual(u["grade_sd"], 0.790, places=2)  # measured on the student records
         self.assertAlmostEqual(u["entry_sd"], 1.425, places=2)
+
+
+class SpainEntryGrades(unittest.TestCase):
+    def test_adjusted_gap_recovers_a_known_offset(self):
+        rng = np.random.default_rng(3)
+        fields = [sg.A, sg.B] + [f"field {i}" for i in range(200)]
+        entry = pd.Series(rng.uniform(6, 13, len(fields)), index=fields)
+        grade = 6 + 0.1 * entry
+        grade[sg.A] -= 0.3
+        c = sg.compare(entry, grade.drop("field 0"))  # a field missing from one table is left out
+        self.assertEqual(c["fields"], len(fields) - 1)
+        self.assertAlmostEqual(c["adjusted_gap"], -0.3, places=2)
+        ref = stats.linregress(entry.drop("field 0"), grade.drop("field 0"))
+        half = stats.t.ppf(0.975, len(fields) - 3) * ref.stderr * abs(entry[sg.A] - entry[sg.B])
+        self.assertAlmostEqual(c["adjusted_high"] - c["adjusted_gap"], half)
+        self.assertAlmostEqual(c["adjusted_gap"] - c["adjusted_low"], half)
+
+    def test_entry_marks_cover_every_field_of_the_grades(self):
+        entry = sg.entry_marks()
+        self.assertEqual(set(entry.index), set(sg.load()["field"]))
+        self.assertFalse(entry.isna().any().any())
+        self.assertEqual([entry.loc[f, 2019] for f in (sg.A, sg.B)], [11.51, 8.57])  # read in the raw file
+
+    def test_pairs_match_the_right_courses(self):
+        d = sg.load()
+        grade = d[d["univ"] == sg.GROUPS["public"]].pivot(index="field", columns="year", values="mean")
+        t = sg.pairs(sg.entry_marks(), grade)
+        self.assertEqual(len(t), 18)
+        x = t[(t["entry_year"] == 2019) & (t["lag"] == 4)].iloc[0]
+        self.assertEqual([x["entry_math"], x["grade_math"], x["grade_business"]], [11.51, 7.20, 6.97])
 
 
 if __name__ == "__main__":
