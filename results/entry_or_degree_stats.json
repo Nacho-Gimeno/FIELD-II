@@ -1,0 +1,291 @@
+{
+  "students": {
+    "n_train": 18672,
+    "n_test": 4666,
+    "degrees": 45,
+    "gpa": {
+      "baseline": {
+        "rmse": 0.9660496268487906,
+        "r2": 0.0
+      },
+      "ridge entry": {
+        "rmse": 0.917607717091216,
+        "r2": 0.09777420316504648
+      },
+      "boosting entry": {
+        "rmse": 0.9107065247238307,
+        "r2": 0.11129418479106468
+      },
+      "ridge degree": {
+        "rmse": 0.7899171814493983,
+        "r2": 0.3314032729054084
+      },
+      "boosting degree": {
+        "rmse": 0.7899063959250223,
+        "r2": 0.33142153081202586
+      },
+      "ridge both": {
+        "rmse": 0.7523501443252586,
+        "r2": 0.39348556283066116
+      },
+      "boosting both": {
+        "rmse": 0.7395878246355195,
+        "r2": 0.41388797475596706
+      },
+      "ridge summary": {
+        "rmse_change_when_degree_is_added": -0.16525757276595743,
+        "ci95": [
+          -0.24030563289654336,
+          -0.08512955114720884
+        ],
+        "r2_split": {
+          "entry": 0.07992824654514963,
+          "degree": 0.31355731628551153
+        },
+        "r2_degree_minus_entry_ci95": [
+          0.08112649287011825,
+          0.3571706265404784
+        ]
+      },
+      "boosting summary": {
+        "rmse_change_when_degree_is_added": -0.1711187000883112,
+        "ci95": [
+          -0.24646138064815654,
+          -0.09107058770245573
+        ],
+        "r2_split": {
+          "entry": 0.09688031436750294,
+          "degree": 0.3170076603884641
+        },
+        "r2_degree_minus_entry_ci95": [
+          0.06597383355329281,
+          0.34400690974049464
+        ]
+      }
+    },
+    "top20": {
+      "entry": {
+        "auc": 0.6757001545342107,
+        "log_loss": 0.45258338912220925
+      },
+      "degree": {
+        "auc": 0.7990570352161617,
+        "log_loss": 0.3869153649961276
+      },
+      "both": {
+        "auc": 0.8289826957445964,
+        "log_loss": 0.36616533857616124
+      },
+      "auc_gain_when_degree_is_added_ci95": [
+        0.061938636388417186,
+        0.21328876066311378
+      ]
+    },
+    "same_entry_mark": {
+      "entry_mark": 10.542268041237115,
+      "p_min": 0.022019305622724316,
+      "p_max": 0.6591978361632327,
+      "p_q1": 0.0990842365075712,
+      "p_median": 0.1518138013243957,
+      "p_q3": 0.2776360933619515,
+      "median_ratio_of_one_sd_more_entry": 2.2901870634266164
+    }
+  },
+  "fields": {
+    "n_train": 3570,
+    "n_test": 1789,
+    "universities": 47,
+    "fields": 29,
+    "models": {
+      "baseline": {
+        "rmse": 0.39629685816597354,
+        "r2": 0.0,
+        "rmse_minus_baseline_ci95_fields": [
+          0.0,
+          0.0
+        ]
+      },
+      "entry (ridge, field unseen)": {
+        "rmse": 0.37239154101305455,
+        "r2": 0.11700477295592338,
+        "rmse_minus_baseline_ci95_fields": [
+          -0.0716365687918307,
+          0.02982840366643525
+        ]
+      },
+      "entry (boosting, field unseen)": {
+        "rmse": 0.40878913583725873,
+        "r2": -0.06403871985477916,
+        "rmse_minus_baseline_ci95_fields": [
+          -0.038701426951076666,
+          0.0733434799067162
+        ]
+      },
+      "field (FIELD's common effect)": {
+        "rmse": 0.20306332987165823,
+        "r2": 0.7374441201778827,
+        "rmse_minus_baseline_ci95_fields": [
+          -0.24792957634743867,
+          -0.13282887166253257
+        ]
+      },
+      "field and entry (ridge)": {
+        "rmse": 0.204229132051274,
+        "r2": 0.734420759385485,
+        "rmse_minus_baseline_ci95_fields": [
+          -0.24833000660521687,
+          -0.12979692710752005
+        ]
+      },
+      "university-field profile (FIELD's shrunk profile)": {
+        "rmse": 0.11675626557258245,
+        "r2": 0.9132001183786528,
+        "rmse_minus_baseline_ci95_fields": [
+          -0.33278893466994747,
+          -0.2181504839742077
+        ]
+      }
+    },
+    "rmse_change_when_entry_is_added_to_field": {
+      "estimate": 0.0011658021796157603,
+      "ci95": [
+        -0.0034342357200776094,
+        0.0054915037442112
+      ]
+    },
+    "observed_minus_predicted": {
+      "entry (ridge, field unseen)": {
+        "math": -0.4973137879118123,
+        "business": -0.25868098795616995,
+        "math_minus_business": -0.23863279995564235,
+        "ci95_universities": [
+          -0.3554091027709584,
+          -0.11959273790212034
+        ],
+        "rank_math": 2.0,
+        "rank_business": 11.0
+      },
+      "entry (boosting, field unseen)": {
+        "math": -0.235155734620667,
+        "business": -0.20850076373365836,
+        "math_minus_business": -0.026654970887008633,
+        "ci95_universities": [
+          -0.13584647092474825,
+          0.0804128624005635
+        ],
+        "rank_math": 9.0,
+        "rank_business": 10.0
+      }
+    },
+    "ridge_by_inputs": {
+      "all fields: field_mean": {
+        "rmse": 0.4010609739223478,
+        "rmse_if_all_fields_equal": 0.39591209288303353,
+        "math_minus_business": 0.013288230253293065,
+        "ci95_training_fields": [
+          -0.18721882132329534,
+          0.3110309453505687
+        ]
+      },
+      "all fields: branch_mean": {
+        "rmse": 0.39709491734913704,
+        "rmse_if_all_fields_equal": 0.39591209288303353,
+        "math_minus_business": 0.04261759152949507,
+        "ci95_training_fields": [
+          -0.10724946716766554,
+          0.23820305434605607
+        ]
+      },
+      "all fields: field_mean + branch_mean": {
+        "rmse": 0.3991562270618563,
+        "rmse_if_all_fields_equal": 0.39591209288303353,
+        "math_minus_business": 0.023623943524100077,
+        "ci95_training_fields": [
+          -0.15617853995984857,
+          0.28035853042890524
+        ]
+      },
+      "all fields: field_q1 + field_q3": {
+        "rmse": 0.36214239105328017,
+        "rmse_if_all_fields_equal": 0.39591209288303353,
+        "math_minus_business": -0.1998332219870778,
+        "ci95_training_fields": [
+          -0.6294128570930299,
+          0.0450477222867595
+        ]
+      },
+      "all fields: field_mean + field_q1 + field_q3": {
+        "rmse": 0.3649256933033719,
+        "rmse_if_all_fields_equal": 0.39591209288303353,
+        "math_minus_business": -0.23434632059286092,
+        "ci95_training_fields": [
+          -0.6554196921745604,
+          0.014318696105069974
+        ]
+      },
+      "all fields: field_mean + field_q1 + field_q3 + branch_mean": {
+        "rmse": 0.3728306464896801,
+        "rmse_if_all_fields_equal": 0.39591209288303353,
+        "math_minus_business": -0.2314801164320368,
+        "ci95_training_fields": [
+          -0.6184688279869011,
+          0.02459112188540056
+        ]
+      },
+      "without health: field_mean": {
+        "rmse": 0.376575818312444,
+        "rmse_if_all_fields_equal": 0.37346997876766874,
+        "math_minus_business": 0.21721682885453247,
+        "ci95_training_fields": [
+          0.20681014632648304,
+          0.22992768986701187
+        ]
+      },
+      "without health: branch_mean": {
+        "rmse": 0.37601375267265036,
+        "rmse_if_all_fields_equal": 0.37346997876766874,
+        "math_minus_business": 0.21547993667223558,
+        "ci95_training_fields": [
+          0.20920995264359343,
+          0.2236170774358189
+        ]
+      },
+      "without health: field_mean + branch_mean": {
+        "rmse": 0.37566954522613283,
+        "rmse_if_all_fields_equal": 0.37346997876766874,
+        "math_minus_business": 0.21661521987340843,
+        "ci95_training_fields": [
+          0.2036207095407759,
+          0.23237445880977992
+        ]
+      },
+      "without health: field_q1 + field_q3": {
+        "rmse": 0.35907281109236855,
+        "rmse_if_all_fields_equal": 0.37346997876766874,
+        "math_minus_business": -0.5369870791340425,
+        "ci95_training_fields": [
+          -0.9607339800241457,
+          -0.21521822761807846
+        ]
+      },
+      "without health: field_mean + field_q1 + field_q3": {
+        "rmse": 0.3596278375854963,
+        "rmse_if_all_fields_equal": 0.37346997876766874,
+        "math_minus_business": -0.5315045313015512,
+        "ci95_training_fields": [
+          -0.9648974472058056,
+          -0.2109553630721445
+        ]
+      },
+      "without health: field_mean + field_q1 + field_q3 + branch_mean": {
+        "rmse": 0.35686957758118615,
+        "rmse_if_all_fields_equal": 0.37346997876766874,
+        "math_minus_business": -0.4894619102290297,
+        "ci95_training_fields": [
+          -0.9203085616137673,
+          -0.17356012358432726
+        ]
+      }
+    }
+  }
+}

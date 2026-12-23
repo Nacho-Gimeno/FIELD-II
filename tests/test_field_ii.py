@@ -1,4 +1,5 @@
 """Checks of the FIELD-II methods on synthetic data with a known answer."""
+import json
 import sys
 import unittest
 from pathlib import Path
@@ -6,8 +7,12 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from scipy import stats
+from sklearn.linear_model import Ridge
+from sklearn.preprocessing import StandardScaler
+from threadpoolctl import threadpool_limits
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+import entry_or_degree as ed  # noqa: E402
 import ie_university as iu  # noqa: E402
 import level_bound as lb  # noqa: E402
 import means_only as mo  # noqa: E402
@@ -165,6 +170,26 @@ class SpainEntryGrades(unittest.TestCase):
         self.assertAlmostEqual(c["adjusted_high"] - c["adjusted_gap"], half)
         self.assertAlmostEqual(c["adjusted_gap"] - c["adjusted_low"], half)
 
+    def test_shortfall_appears_only_when_the_field_is_more_demanding(self):
+        entry = pd.Series({sg.A: 11.0, sg.B: 8.0, "other": 9.0})
+        slope = {"slope": 0.2, "low": 0.1, "high": 0.3}
+        same = sg.expected_from_upv(entry, 5 + 0.2 * entry, slope)
+        self.assertAlmostEqual(same["shortfall"], 0)
+        self.assertAlmostEqual(same["share_kept"], 1)
+        harder = sg.expected_from_upv(entry, 5 + 0.2 * entry - pd.Series({sg.A: 0.4, sg.B: 0, "other": 0}), slope)
+        self.assertAlmostEqual(harder["shortfall"], -0.4)
+        self.assertAlmostEqual(harder["shortfall_low"], -0.7)
+        self.assertAlmostEqual(harder["shortfall_high"], -0.1)
+        self.assertEqual(harder["rank_math"], 1)
+
+    def test_slopes_come_from_the_right_results(self):
+        field = json.loads((sg.ROOT / "results" / "progress_stats.json").read_text(encoding="utf-8"))["confounders"]["within_university"]
+        s = sg.field_slope()
+        self.assertEqual(s["rows"], field["n_obs"])  # the SD is taken over the same rows as FIELD's fit
+        self.assertAlmostEqual(s["per_point"] * s["sd_points"], field["coef_pre"]["adm_dev"])
+        self.assertTrue(s["low"] < s["per_point"] < s["high"])
+        self.assertAlmostEqual(sg.upv_slope()["slope"], 0.1796, places=3)  # passed grades, not all grades (0.339)
+
     def test_entry_marks_cover_every_field_of_the_grades(self):
         entry = sg.entry_marks()
         self.assertEqual(set(entry.index), set(sg.load()["field"]))
@@ -178,6 +203,81 @@ class SpainEntryGrades(unittest.TestCase):
         self.assertEqual(len(t), 18)
         x = t[(t["entry_year"] == 2019) & (t["lag"] == 4)].iloc[0]
         self.assertEqual([x["entry_math"], x["grade_math"], x["grade_business"]], [11.51, 7.20, 6.97])
+
+
+class EntryOrDegree(unittest.TestCase):
+    def setUp(self):
+        limits = threadpool_limits(1)  # boosting is much slower with many threads on small tables
+        self.addCleanup(limits.unregister)
+
+    @staticmethod
+    def simulated(entry_effect, degree_effect):
+        rng = np.random.default_rng(4)
+        degree = np.repeat(np.arange(12), 150)
+        entry = 10 + rng.normal(size=len(degree)) + 0.8 * rng.normal(size=12)[degree]
+        gpa = 7 + entry_effect * (entry - 10) + degree_effect * rng.normal(size=12)[degree] + 0.6 * rng.normal(size=len(degree))
+        return pd.DataFrame({"student": np.arange(len(degree)), "degree": degree.astype(str), "entry": entry, "gpa": gpa})
+
+    def test_degree_adds_nothing_when_only_preparation_matters(self):
+        r, same = ed.students(self.simulated(0.5, 0.0))
+        self.assertGreater(r["gpa"]["ridge summary"]["ci95"][1], -0.005)
+        self.assertGreater(r["gpa"]["ridge summary"]["r2_split"]["entry"], r["gpa"]["ridge summary"]["r2_split"]["degree"])
+        self.assertLess(same["p_top20"].max() - same["p_top20"].min(), 0.2)
+
+    def test_degree_is_found_when_it_matters(self):
+        r, same = ed.students(self.simulated(0.2, 0.6))
+        self.assertLess(r["gpa"]["ridge summary"]["ci95"][1], 0)
+        self.assertLess(r["gpa"]["boosting summary"]["ci95"][1], 0)
+        self.assertGreater(same["p_top20"].max() - same["p_top20"].min(), 0.4)
+
+    def test_a_student_with_two_degrees_is_not_in_both_samples(self):
+        p = pd.DataFrame({"student": np.repeat(np.arange(200), 2), "degree": ["a", "b"] * 200})
+        tr, te = ed.split(p)
+        self.assertGreater(len(te), 0)
+        self.assertFalse(set(tr["student"]) & set(te["student"]))
+
+    def test_shapley_split_when_the_parts_do_not_overlap(self):
+        x = ed.shapley(0.1, 0.3, 0.4)
+        self.assertAlmostEqual(x["entry"], 0.1)
+        self.assertAlmostEqual(x["degree"], 0.3)
+
+    def test_field_ridge_matches_scikit_learn(self):
+        rng = np.random.default_rng(0)
+        x, w = rng.normal(size=(200, 3)), rng.integers(1, 4, 200).astype(float)
+        y = x @ [1, 2, 3] + rng.normal(size=200)
+        z = StandardScaler().fit(x, sample_weight=w).transform(x)
+        np.testing.assert_allclose(ed.FieldRidge.value(ed.FieldRidge.solve(x, y, [7], w)[0], x),
+                                   Ridge(alpha=7).fit(z, y, sample_weight=w).predict(z))
+
+    @staticmethod
+    def field_years(effect, slope):
+        rng = np.random.default_rng(5)
+        mark = pd.Series(rng.normal(size=len(effect)), index=effect.index)
+        t = pd.MultiIndex.from_product([[f"u{i}" for i in range(8)], effect.index, range(2018, 2024)],
+                                       names=["univ", "field", "year"]).to_frame(index=False)
+        t["uf"] = t["univ"] + "|" + t["field"]
+        for c in ed.ENTRY:
+            t[c] = t["field"].map(mark)
+        t["dev"] = t["field"].map(effect) + slope * t["field"].map(mark)
+        return t
+
+    def test_the_left_out_field_does_not_reach_the_model(self):
+        effect = pd.Series(0.0, index=[f"f{i}" for i in range(10)])
+        strange = effect.copy()
+        strange["f0"] = 5.0  # changes f0 alone, so its predictions must stay the same
+        a, b = (ed.predict_unseen(ed.entry_ridge, self.field_years(e, 0.3), "f0", ["field_mean"])[0] for e in (effect, strange))
+        np.testing.assert_allclose(a, b)
+
+    def test_known_relation_is_recovered_for_unseen_fields(self):
+        d = self.field_years(pd.Series(0.0, index=[f"f{i}" for i in range(10)]), 0.3)
+        p = ed.left_out(ed.entry_ridge, d, ["field_mean"])
+        np.testing.assert_allclose(p, ed.centred(d).loc[p.index, "dev"], atol=0.01)
+
+    def test_field_table_uses_the_entry_course_three_years_before(self):
+        d = ed.field_table()
+        self.assertEqual(d["year"].min(), 2018)
+        x = d[(d["univ"] == d["univ"].iloc[0]) & (d["year"] == 2022)].set_index("field")["field_mean"]
+        np.testing.assert_allclose(x, sg.entry_marks().loc[x.index, 2019])
 
 
 if __name__ == "__main__":

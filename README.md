@@ -55,6 +55,7 @@ python src/means_only.py      # study 5: when should the programme mean be subtr
 python src/ie_university.py   # study 6: the FIELD models applied to IE University (public Ministry tables)
 python src/level_bound.py     # study 7: how much weaker would an intake have to be? (uses the results of study 3)
 python src/spain_entry_grades.py # study 8: entrance marks and final grades, Mathematics and Business (public Ministry tables)
+python src/entry_or_degree.py # study 9: does the degree still predict grades once the entry level is known? (about 3 minutes; uses the data of 3)
 ```
 
 | Question | Answer |
@@ -66,7 +67,8 @@ python src/spain_entry_grades.py # study 8: entrance marks and final grades, Mat
 | And if programmes share no courses? | Subtracting the programme mean beats raw GPA only if about 60% or more of the differences come from grading; subtracting half of it needs about a third |
 | Does FIELD's result hold inside IE University? | Partly. Field means differ in a stable way, but less than at most Spanish universities, and FIELD predicts them well only for fields with a history at IE |
 | How much weaker would an intake have to be to explain a low mean? | It depends mostly on the assumptions: for a gap of 1 SD of grades, between 1.0 and 3.1 SDs of prior level |
-| In Spanish public universities, do Mathematics students enter with higher marks than Business students, and graduate with lower ones? | They enter with higher marks and graduate with slightly higher ones. This does not show that Mathematics is graded more strictly |
+| In Spanish public universities, do Mathematics students enter with higher marks than Business students, and graduate with lower ones? | They enter with much higher marks and graduate with only slightly higher ones: less than the relation inside UPV degrees predicts. If that relation holds for Spain, and the students do not differ in other ways, Mathematics is the more demanding of the two. With FIELD's own, lower coefficient the result reverses |
+| Does the degree still predict a student's grades once a model knows the entrance mark? | Yes, at UPV: it adds about three times as much as the entrance mark. For the same mark, the predicted chance of the top 20% goes from 2% to 66% depending on the degree. Across Ministry fields, entry marks do not settle whether Mathematics is more demanding than Business |
 
 ### Data to download (not committed)
 
@@ -260,36 +262,113 @@ Results: `results/level_bound*`, `figures/level_bound.pdf`.
 
 ### Study 8: Mathematics and Business administration in Spain
 
-A description of two public Ministry tables, not a new model: mean entrance mark (0-14) of new students and mean final grade
+Two public Ministry tables, read with the slope of study 3: mean entrance mark (0-14) of new students and mean final grade
 (0-10) of the graduates of public universities, for the 29 fields.
 
 | | Mathematics & statistics | Business administration | difference |
 |---|---|---|---|
 | Entrance mark, 2019-20 | 11.51 | 8.57 | +2.94 |
 | Final grade, graduates of 2023-24 | 7.20 | 6.97 | +0.23 |
-| Final grade minus the one expected from the entrance mark | -0.30 | -0.37 | +0.08 (95% CI -0.25 to 0.40) |
+| Final grade difference expected from the entrance marks, with the slope inside UPV degrees | | | +0.53 |
+| Observed minus expected | | | **-0.30** (95% CI -0.38 to -0.22, slope only) |
 
-- **In Spanish public universities, Mathematics receives students with higher entrance marks, and its graduates do not have lower
-  grades.** This holds in the 18 pairs with a graduation course 3 to 6 courses after the entry course (3 is on time in a four-year degree): +1.72 to +3.00 in entrance marks and +0.17 to +0.23 in final grades.
-- **It is not evidence that Mathematics is harder or graded more strictly than Business.** Across the 29 fields the entrance mark
-  says little about the final grade (slope 0.05, r = 0.18, p = 0.34; r between 0.18 and 0.31 in the 18 pairs, never
-  significant). Both fields are below the line, and Business is slightly further below in every pair (by 0.02 to 0.12). The interval of
-  that difference always includes zero, and it only counts the uncertainty of the slope, so the real one is wider.
-  The table is one course later than on time; for on-time graduates (2022-23) the adjusted difference is +0.04 (-0.28 to 0.37).
-- **Other results in this repository point in different directions.** FIELD's adjusted effects also put Business (-0.38) below Mathematics
-  (-0.26). Study 4, which compares the same students in shared courses, finds Mathematics graded more strictly than Business,
-  but in US practice data.
+**Conclusion: in Spanish public universities, Mathematics is more demanding than Business administration, if the relation between entrance
+marks and grades inside UPV degrees holds for the country, and if the two groups of students do not differ in ways the entrance mark misses**
+(motivation, subject-specific preparation, who drops out). "Demanding" covers subject difficulty, type of assessment and strict grading, which
+these data cannot separate.
+
+- **Why the slope inside degrees.** Students of the same degree face the same demands, so it shows how much of an entry advantage is normally
+  kept: 0.18 grade points per entry point at UPV (study 3, 95% CI 0.15 to 0.21). Some narrowing is therefore normal, and only what exceeds
+  it counts. Mathematics keeps 44% of the expected advantage.
+- **It holds in the 18 pairs with a graduation course 3 to 6 courses after the entry course** (3 is on time in a four-year degree). The entry
+  difference goes from +1.72 to +3.00, the final one from +0.17 to +0.23, and the shortfall from -0.08 to -0.31. The part kept goes from 43% to
+  75%, with the highest values for the oldest entry courses.
+- **Where they stand among the 29 fields.** After subtracting 0.18 points per entry point, Mathematics has the lowest grades (between
+  1st and 7th lowest in the 18 pairs) and Business the 8th lowest (8th to 10th).
+- **Measurement error would increase the shortfall:** to -0.43 if the entrance mark has a reliability of 0.8, and to -0.65 with 0.6.
+- **Same direction in US practice data.** Study 4 compares the same students in shared courses, and finds Mathematics graded more strictly than
+  Business in all three universities. Its data are for practice, not research, and it warns that the order of fields may differ in Spain.
+
+**Against it:**
+
+- **The conclusion depends on the slope.** It needs more than 0.08 grade points per entry point (0.13 for the oldest entry courses). FIELD's own coefficient for Spain is lower, 0.05
+  (95% CI 0.04 to 0.06, with conventional errors, so probably too narrow). With it the sign reverses, to +0.08: Business would be the more
+  demanding. FIELD's adjusted effects also put Business (-0.38) below Mathematics (-0.26). That
+  coefficient compares universities, not students, and gives every field the mean entrance mark of its whole branch, which may make it
+  too low. We prefer the slope between students of the same degree, but it comes from one university.
+- **Changes over time do not follow the UPV slope.** Between the entry courses of 2015-16 and 2020-21, with the same 3 courses to graduation, the entry
+  difference grew by 1.28 points and the final one by 0.06; the UPV slope predicts 0.23. Either Mathematics became more demanding compared with
+  Business, or the slope is too high for these national differences, or entrance marks rose for other reasons.
+- **A line across the 29 fields does not show it either.** Its slope is 0.05 (r = 0.18, p = 0.34), and Business is 0.08 points further below it than
+  Mathematics (95% CI -0.25 to 0.40; 0.02 to 0.12 in the 18 pairs, always with zero inside the interval). That line would hide
+  the effect if fields with higher entrance marks are more demanding in general, but the data cannot tell whether they are.
+  Without the four health fields the relation disappears (r between -0.04 and 0.08) and Business is 0.15 to 0.27 further below; the interval
+  still includes zero in every pair.
+- **The prediction models of study 9 do not settle it.** Some put Mathematics further below its predicted grades than Business, others do not.
 - **Private universities are not in the comparison**, because there are no entrance marks for them. The difference in final grades there was
   +0.70, +0.29 and +0.01 in 2021-22 to 2023-24, the only years with a mark for Mathematics. For all universities together it was +0.09 in 2023-24.
-- **Checks.** Counting only on-site public universities changes almost nothing. Without the four health fields the relation disappears (r between
-  -0.04 and 0.08), and Business is 0.15 to 0.27 further below (both groups of universities); the interval still includes zero in every pair.
+- **Checks.** Counting only on-site public universities changes the shortfall by 0.01 at most.
 
-Limits: the two marks are on different scales; the optional part of the entrance exam raises entrance marks; dropout selects who
+Limits: the UPV slope comes from students with at least five passed courses who entered with the EvAU, and it is applied to graduates of all
+admission routes; the two marks are on different scales; the optional part of the entrance exam raises entrance marks; dropout selects who
 graduates; the tables do not follow the same people; and the pairs of courses overlap, so they are not independent tests. The table of
 entrance marks by field does not say which universities it covers. Its totals are equal to those of the table by university, which lists only
 public ones and not UNED, the distance university, so it probably covers public on-site universities. The final grades in the table include UNED;
-without it the adjusted difference is +0.09 (-0.24 to 0.41). The result is an association between fields, not a test of difficulty.
+without it the difference in final grades is the same. The interval of the shortfall only counts the uncertainty of the UPV slope, so the real one is wider.
 Results: `results/spain_entry_grades.*`.
+
+### Study 9: entry level or degree?
+
+FIELD's models predict with the name of the field. This study asks what they lose if they know the students' entry level instead, as
+FIELD's first model comparison (`src/model_eval.py`) did with the Portuguese records. All errors are for data not used in training.
+
+**Students (UPV): 18,672 to train, 4,666 to test, 45 degrees.** Share of the variance of GPA explained in new students:
+
+| the model knows | ridge | gradient boosting | AUC for the top 20% by raw GPA (logistic regression) |
+|---|---|---|---|
+| entrance mark | 10% | 11% | 0.68 |
+| degree | 33% | 33% | 0.80 |
+| both | 39% | 41% | 0.83 |
+
+- **The degree matters after the entrance mark is known.** Adding it lowers the error of boosting from 0.91 to 0.74 points
+  (change -0.17, 95% CI -0.25 to -0.09, resampling degrees). Averaging the two orders in which they can enter, the degree explains 32% of the variance and the
+  entrance mark 10% (difference 7 to 34 points).
+- **Same mark, different degree.** For students with the median entrance mark (10.5), the predicted chance of being in the top 20% goes from
+  2% to 66%. In the middle half of the degrees it goes from 10% to 28%. One more SD of entrance mark multiplies it by 2.3 in the median degree.
+- **What the degree adds is not strict grading alone.** It includes everything that differs between degrees and the entrance mark misses: motivation,
+  subject-specific preparation, course design, and the error of the mark itself. Degrees are anonymous, and it is one university.
+
+**Fields (Ministry): 47 public universities, trained on graduates of 2018-2021 and tested on 2022-2023 (1,789 field-years).** Error of the predicted
+deviation of each field:
+
+| model | RMSE | variance explained |
+|---|---|---|
+| all fields equal | 0.396 | 0% |
+| entry level, ridge (field never seen) | 0.372 | 12% |
+| entry level, boosting (field never seen) | 0.409 | -6% |
+| field (FIELD's common effect) | 0.203 | 74% |
+| field and entry level, ridge | 0.204 | 73% |
+| field at each university (FIELD's shrunk profile) | 0.117 | 91% |
+
+- **Entry marks predict the grades of a new field poorly.** Neither entry model is reliably better than assuming equal fields (the 95% intervals of the
+  difference include zero). The field models have an advantage, since they have seen the field in earlier years. Adding the entry level to the field
+  changes nothing (+0.001), but that says little: the marks by field are national, so the name of the field already contains them.
+- **Mathematics and Business: unresolved.** Observed minus predicted grade, Mathematics minus Business (negative: Mathematics is more demanding), in models that never
+  saw either field when predicting it:
+
+| ridge, entry marks used | all fields (95% CI) | without the four health fields (95% CI) |
+|---|---|---|
+| mean of the field | +0.01 (-0.19 to 0.31) | +0.22 (not informative) |
+| first and third quartiles | -0.20 (-0.63 to 0.05) | -0.54 (-0.96 to -0.22) |
+| mean, quartiles and branch (the model planned) | -0.23 (-0.62 to 0.02) | -0.49 (-0.92 to -0.17) |
+
+  The intervals resample the fields used in training. The models with quartiles predict better than the ones with the mean only, whose errors are above those of assuming equal fields; without
+  health the latter predict almost nothing, so they return the raw difference. This favours the reading that Mathematics is more demanding. Against it, boosting with all the marks finds no difference (-0.03),
+  the main interval includes zero, and the mean and the quartiles are almost the same variable (correlations of 0.95 and 0.96), so the result rests on small differences in the shape of the
+  distribution. This table was added after seeing the first results.
+- The entrance marks are those of three courses before graduation, which is not the same cohort in degrees of five or six years, such as Medicine or Architecture.
+
+Results: `results/entry_or_degree_*`, `figures/entry_or_degree.pdf`.
 
 ### Official rules that treat grades or fields differently
 
@@ -304,9 +383,11 @@ Context on existing practice, not a recommendation.
   From the second year of a degree, students must have passed at least 65% of the credits of the previous year in engineering, architecture and
   sciences, 80% in health sciences, and 90% in social sciences, law, arts and humanities. The page gives no reason for the difference.
 
-Studies 2 to 4 and 6 to 8 are exploratory: pilots on the same data came before the final scripts of 2 to 4, the table of IE
+Studies 2 to 4 and 6 to 9 are exploratory: pilots on the same data came before the final scripts of 2 to 4, the table of IE
 means had been seen before the questions of study 6 were fixed, study 7 reuses results of study 3, and the
-headline figures of study 8 had been computed before its script was written.
+headline figures of study 8 had been computed before its script was written. Its comparison with the UPV slope was added after
+seeing the first results. The rules of study 9 were fixed before running it, but with the results of studies 3 and 8 on the same data known, and its part on
+fields was corrected after a review.
 
 `src/final_figures.py` must run last. It also needs `src/us_replication.py` to have been run first (see "US replication" below), because Figure 5 reads its tables in `data/processed/`; without the US data, `python src/final_figures.py fig1 fig2 fig3 fig4 fig6 fig7 fig8 fig9` remakes the other figures. Notes for each figure caption are in `figures/final/CAPTIONS.md`.
 
