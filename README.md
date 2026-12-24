@@ -56,6 +56,7 @@ python src/ie_university.py   # study 6: the FIELD models applied to IE Universi
 python src/level_bound.py     # study 7: how much weaker would an intake have to be? (uses the results of study 3)
 python src/spain_entry_grades.py # study 8: entrance marks and final grades, Mathematics and Business (public Ministry tables)
 python src/entry_or_degree.py # study 9: does the degree still predict grades once the entry level is known? (about 3 minutes; uses the data of 3)
+python src/same_student.py   # study 10: when the same student changes degree, does the grade follow the degree? (uses the data of 3)
 ```
 
 | Question | Answer |
@@ -69,6 +70,7 @@ python src/entry_or_degree.py # study 9: does the degree still predict grades on
 | How much weaker would an intake have to be to explain a low mean? | It depends mostly on the assumptions: for a gap of 1 SD of grades, between 1.0 and 3.1 SDs of prior level |
 | In Spanish public universities, do Mathematics students enter with higher marks than Business students, and graduate with lower ones? | They enter with much higher marks and graduate with only slightly higher ones: less than the relation inside UPV degrees predicts. If that relation holds for Spain, and the students do not differ in other ways, Mathematics is the more demanding of the two. With FIELD's own, lower coefficient the result reverses |
 | Does the degree still predict a student's grades once a model knows the entrance mark? | Yes, at UPV: it adds about three times as much as the entrance mark. For the same mark, the predicted chance of the top 20% goes from 2% to 66% depending on the degree. Across Ministry fields, entry marks do not settle whether Mathematics is more demanding than Business |
+| When the same student changes degree, does the grade follow the degree? | Partly. Students who move between UPV degrees meet about 30% of the gap between the two means (95% CI 2% to 56%). So the degree matters for the same student, but most of the gap probably comes from who studies there |
 
 ### Data to download (not committed)
 
@@ -119,7 +121,8 @@ Results: `results/selection_rules_*`, `figures/selection_rules.pdf`.
 - **H2 is rejected.** Among the 15 degrees with the highest entrance marks, a raw GPA ranking selects
   between 5% and 76% of the students.
 - The remainder is not a measure of strictness: motivation, subject-specific preparation and
-  course design are also in it. Degrees are anonymous, so fields cannot be named.
+  course design are also in it. Study 10 follows the same students across degrees and suggests that much of it comes from the
+  students. Degrees are anonymous, so fields cannot be named.
 - Raw GPA selects students with slightly higher entrance marks (11.27) than percentile (10.96).
 
 Results: `results/upv_entry_stats.json`, `results/upv_degrees_*.csv`, `figures/upv_entry.pdf`.
@@ -128,7 +131,8 @@ Results: `results/upv_entry_stats.json`, `results/upv_degrees_*.csv`, `figures/u
 
 81,091 students in 180 majors at three US universities. 20% of the classes are hidden; each rule ranks
 the students with the rest, and is scored by how often it names the student who got the higher
-grade in a hidden class, over 172,158 pairs of students of different majors.
+grade in a hidden class, over 172,158 pairs of students of different majors. The pairs come from four random pairings of the same
+classes, so some may repeat; the intervals resample whole classes.
 
 | rule | accuracy | gain over raw GPA, points (95% CI) | gain in the forward test |
 |---|---|---|---|
@@ -147,7 +151,8 @@ major dominates.
 - **H1 is supported.** Relative to their institution, engineering (-0.18 GPA points), biology (-0.13),
   physical sciences (-0.12), computing (-0.11) and mathematics (-0.09) are graded more strictly;
   business is near zero (-0.01) and arts the most lenient (+0.18). Mathematics is below business
-  in all three universities.
+  in all three universities. The calibration has a small penalty that shrinks these differences. Without it they keep
+  their sign and most are larger: engineering -0.25, mathematics -0.13, business -0.02, arts +0.25.
 - **H2 is supported.** An outside measure agrees: the correlation between a major's mean SAT and its mean
   GPA is 0.25 with raw GPA and 0.67 with calibrated GPA.
 - **H3 is rejected.** Rules that look only inside a major assume all majors are equally strong.
@@ -175,7 +180,8 @@ grading share s, the size of the differences (in within-programme SDs) and the s
 | all 400 | 55-66% | 30-32% |
 | all 20 | 61-96% | 29-49% |
 
-Ranges cover differences of 0.25 to 1.5 SDs. At 0.1 SD, subtracting the full mean almost never helps.
+Ranges cover differences of 0.25 to 1.5 SDs. At 0.1 SD, subtracting the full mean helps only
+if programmes are large: from s = 64-65% with 400 students, and almost never in the other two cases.
 
 - **H1 is only roughly supported:** the break-even point is above one half in every case.
 - **H2 is supported for small programmes and small differences**, but the point also rises again for very large
@@ -183,12 +189,14 @@ Ranges cover differences of 0.25 to 1.5 SDs. At 0.1 SD, subtracting the full mea
 - **H3 is supported.** At 1 SD the wrong choice between the two rules costs up to 0.34 in precision.
 - **H4 is supported.** Subtracting half is never the worst rule (0 of 396 settings), and its largest loss is
   about half that of the others at 1 SD (0.15 vs 0.30 raw and 0.34 minus mean).
-- **H5 is supported, against subtracting means.** In the US records s is 8% (95% CI -8% to 20%), and accuracy
+- **H5 is supported, against subtracting means.** In the US records s is 8% (95% CI -8% to 20%; 5% if the calibration has no
+  penalty), and accuracy
   falls steadily with the part of the mean subtracted: -0.5 points for half, -1.5 for all of it.
   Fields there do differ in leniency, but strictly graded majors have stronger students, so the
   two cancel out and the visible differences in mean GPA are mostly not grading.
 - At UPV, 73-84% of the differences are not associated with entrance marks. This is an upper bound for s,
-  not an estimate: other differences between students are in it too.
+  not an estimate: other differences between students are in it too. Study 10 gives a direct estimate for students who change
+  degree: 29% (95% CI 2% to 56%).
 
 The grading share is specific to each university and cannot be learnt from means alone. Results:
 `results/means_only_*`, `figures/means_only.pdf`.
@@ -282,7 +290,7 @@ these data cannot separate.
   it counts. Mathematics keeps 44% of the expected advantage.
 - **It holds in the 18 pairs with a graduation course 3 to 6 courses after the entry course** (3 is on time in a four-year degree). The entry
   difference goes from +1.72 to +3.00, the final one from +0.17 to +0.23, and the shortfall from -0.08 to -0.31. The part kept goes from 43% to
-  75%, with the highest values for the oldest entry courses.
+  74%, with the highest values for the oldest entry courses.
 - **Where they stand among the 29 fields.** After subtracting 0.18 points per entry point, Mathematics has the lowest grades (between
   1st and 7th lowest in the 18 pairs) and Business the 8th lowest (8th to 10th).
 - **Measurement error would increase the shortfall:** to -0.43 if the entrance mark has a reliability of 0.8, and to -0.65 with 0.6.
@@ -302,7 +310,7 @@ these data cannot separate.
 - **A line across the 29 fields does not show it either.** Its slope is 0.05 (r = 0.18, p = 0.34), and Business is 0.08 points further below it than
   Mathematics (95% CI -0.25 to 0.40; 0.02 to 0.12 in the 18 pairs, always with zero inside the interval). That line would hide
   the effect if fields with higher entrance marks are more demanding in general, but the data cannot tell whether they are.
-  Without the four health fields the relation disappears (r between -0.04 and 0.08) and Business is 0.15 to 0.27 further below; the interval
+  Without the four health fields the relation disappears (r between -0.04 and 0.08) and Business is 0.15 to 0.26 further below; the interval
   still includes zero in every pair.
 - **The prediction models of study 9 do not settle it.** Some put Mathematics further below its predicted grades than Business, others do not.
 - **Private universities are not in the comparison**, because there are no entrance marks for them. The difference in final grades there was
@@ -370,6 +378,45 @@ deviation of each field:
 
 Results: `results/entry_or_degree_*`, `figures/entry_or_degree.pdf`.
 
+### Study 10: the same student in two degrees
+
+The studies above with Spanish data compare different students, so a low mean can always come from weaker students. Some UPV students have grades in
+two degrees. Comparing each of them with themselves removes everything about the student that does not change. The question is how
+much of the gap between the means of two degrees (b) the same student meets when moving from one to the other: all of it (b = 1) if the
+gap goes with the degree, none (b = 0) if it goes with the students. The degree means come from students who did not move.
+
+240 students with at least three passed courses in each of two degrees, 39 degrees, 100 different pairs:
+
+| | b | 95% CI |
+|---|---|---|
+| **Main result** (permutation test: p = 0.004) | **0.29** | **0.02 to 0.56** |
+| Separate intercepts for upward and downward moves | 0.37 | 0.01 to 0.72 |
+| At least 1 passed course in each degree (350 students) | 0.33 | 0.04 to 0.62 |
+| At least 5 passed courses (186 students) | 0.28 | -0.03 to 0.58 |
+| Failed grades included, at least 5 courses (338 students) | 0.34 | -0.11 to 0.79 |
+| Transferred students included (246 students) | 0.29 | 0.03 to 0.56 |
+| Means of the courses each student took, not of the whole degree | 0.67 | 0.50 to 0.84 |
+| Added afterwards: entrance marks of the two degrees held fixed | 0.58 | 0.32 to 0.84 |
+| Added afterwards: position of the courses taken inside each degree held fixed | 0.35 | 0.08 to 0.62 |
+
+- **The degree matters for the same student.** By the rules fixed before seeing these grades, the result is "part of the gap goes with the
+  degree, its size is uncertain". The gap is not only who studies there.
+- **Most of the gap probably goes with the students.** The estimate is below one half, and b = 1 is far outside the interval. This limits what
+  studies 3 and 9 can show: the part of the differences that the entrance mark does not explain is not all due to the degree.
+- **The result is fragile.** Leaving out one degree at a time, b goes from 0.13 to 0.35, and in 6 of the 39 cases the interval includes zero. It also
+  includes zero in two of the checks.
+- **Between degrees with similar entrance marks the part is larger** (0.58), as is the part of the difference between the courses actually
+  taken (0.67). The first was computed after seeing the main result.
+- **Prediction agrees.** To predict the GPA in the second degree from the first, applying half of the gap between means gives an error of 0.794,
+  ignoring it 0.814 and applying all of it 0.858. These differences are within the margin of error. A ridge that weighs both means freely does
+  better than one with the first GPA alone (0.706 against 0.740; change -0.033, 95% CI -0.063 to -0.003).
+- **What b includes.** Subject difficulty, type of assessment and how well the student fits the degree, besides strict grading. People who
+  change degree are few and not typical, and they are seen in three academic years only. It is one university, and its
+  degrees are anonymous.
+
+The rules were written when only the number of these students was known. The first choice of interval was replaced before seeing the grades,
+because on simulated grades it covered the true value 84% of the time instead of 95%. Results: `results/same_student_*`, `figures/same_student.pdf`.
+
 ### Official rules that treat grades or fields differently
 
 Context on existing practice, not a recommendation.
@@ -387,7 +434,8 @@ Studies 2 to 4 and 6 to 9 are exploratory: pilots on the same data came before t
 means had been seen before the questions of study 6 were fixed, study 7 reuses results of study 3, and the
 headline figures of study 8 had been computed before its script was written. Its comparison with the UPV slope was added after
 seeing the first results. The rules of study 9 were fixed before running it, but with the results of studies 3 and 8 on the same data known, and its part on
-fields was corrected after a review.
+fields was corrected after a review. The rules of study 10 were fixed before seeing any of its outcomes, although the degree means were
+known from study 3; its last two checks were added afterwards.
 
 `src/final_figures.py` must run last. It also needs `src/us_replication.py` to have been run first (see "US replication" below), because Figure 5 reads its tables in `data/processed/`; without the US data, `python src/final_figures.py fig1 fig2 fig3 fig4 fig6 fig7 fig8 fig9` remakes the other figures. Notes for each figure caption are in `figures/final/CAPTIONS.md`.
 

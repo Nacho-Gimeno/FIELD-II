@@ -23,6 +23,8 @@ reported as an illustration and need the full MIDFIELD database to be confirmed.
 Calibration: grade = student + course-term + error, by alternating ridge regressions (Rasch-like
 additive model). Offsets: students are split into halves A and B. The offset of a major is its
 mean calibrated GPA minus its mean raw GPA in half A; every rule is judged on pairs from half B.
+The calibration has a small penalty (one extra grade of zero effect for each student and course), which also shrinks the
+differences between fields. `leniency_no_penalty` repeats the field estimates without it (added after an audit).
 Institution J does not record class sections, so it enters the calibration and the leniency
 estimates but not the paired test.
 """
@@ -31,6 +33,9 @@ import json
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+
+from scipy.sparse import csr_matrix, diags, hstack
+from scipy.sparse.linalg import lsqr
 
 from load_data import ROOT
 
@@ -86,6 +91,17 @@ def calibrate(s, c, y, ns, nc, iters=200, tol=1e-4):
         if done:
             return a
     raise RuntimeError("calibration did not converge")
+
+
+def calibrate_free(s, c, y, ns, nc) -> np.ndarray:
+    """The same model with no penalty, by sparse least squares with scaled columns."""
+    rows, one = np.arange(len(y)), np.ones(len(y))
+    x = hstack([csr_matrix((one, (rows, s)), shape=(len(y), ns)), csr_matrix((one, (rows, c)), shape=(len(y), nc))]).tocsr()
+    size = np.sqrt(np.maximum(np.concatenate([np.bincount(s, minlength=ns), np.bincount(c, minlength=nc)]), 1))
+    fit = lsqr(x @ diags(1 / size), y - y.mean(), atol=1e-8, btol=1e-8, iter_lim=2000)
+    if fit[1] == 7:
+        raise RuntimeError("calibration without penalty did not converge")
+    return (fit[0] / size)[:ns]
 
 
 def student_scores(train: pd.DataFrame, stud: pd.DataFrame, half: np.ndarray, min_grades: int) -> tuple:
@@ -231,6 +247,10 @@ def main() -> None:
     res["sat_slope_per_100_points"] = 100 * slope
     res["students"], res["majors"] = len(u), int(u["major"].nunique())
     fl = fields(u, rng)
+    t = g[~hidden]
+    free = calibrate_free(t["s"].to_numpy(), t["ct"].to_numpy(), t["g"].to_numpy(), len(stud), t["ct"].max() + 1)
+    other = fields(u.assign(calibrated=free[u.index]), rng).set_index("field")["leniency"]
+    fl.insert(5, "leniency_no_penalty", fl["field"].map(other))
     fl.to_csv(ROOT / "results" / "shared_courses_fields.csv", index=False, float_format="%.4f")
     figure(res["hidden_classes"], fl)
     (ROOT / "results" / "shared_courses_stats.json").write_text(json.dumps(res, indent=2, default=float))

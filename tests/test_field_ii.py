@@ -16,12 +16,20 @@ import entry_or_degree as ed  # noqa: E402
 import ie_university as iu  # noqa: E402
 import level_bound as lb  # noqa: E402
 import means_only as mo  # noqa: E402
+import same_student as ss  # noqa: E402
 import shared_courses as sc  # noqa: E402
 import spain_entry_grades as sg  # noqa: E402
 import upv_entry as ue  # noqa: E402
 
 
 class Calibration(unittest.TestCase):
+    def test_no_penalty_recovers_a_known_leniency(self):
+        rng = np.random.default_rng(0)
+        s, c = np.repeat(np.arange(300), 10), rng.integers(0, 20, 3000)
+        ability, easy = rng.normal(0, 0.5, 300), np.linspace(-0.5, 0.5, 20)
+        found = sc.calibrate_free(s, c, ability[s] + easy[c], 300, 20)
+        np.testing.assert_allclose(found - found.mean(), ability - ability.mean(), atol=1e-5)
+
     def test_removes_leniency_that_raw_gpa_keeps(self):
         rng = np.random.default_rng(0)
         ns, nc = 600, 60
@@ -278,6 +286,55 @@ class EntryOrDegree(unittest.TestCase):
         self.assertEqual(d["year"].min(), 2018)
         x = d[(d["univ"] == d["univ"].iloc[0]) & (d["year"] == 2022)].set_index("field")["field_mean"]
         np.testing.assert_allclose(x, sg.entry_marks().loc[x.index, 2019])
+
+
+class SameStudent(unittest.TestCase):
+    @staticmethod
+    def records(b, dip=0.0, seed=1):
+        """Degrees whose means differ; a share b of the gap is met by the same student, the rest is who studies there."""
+        rng = np.random.default_rng(seed)
+        gap, rows = rng.normal(0, 0.6, 20), []
+
+        def add(student, k, year, ability):
+            for c in range(8):
+                rows.append((student, f"d{k}", 7 + ability + b * gap[k] + rng.normal(0, 0.5), 9.0, f"{k}-{c}", year, np.nan))
+
+        for k in range(20):
+            for i in range(60):
+                add(f"{k}-{i}", k, 2018, (1 - b) * gap[k] + rng.normal(0, 0.4))
+        for i in range(200):
+            k, j = rng.choice(20, 2, replace=False)
+            ability = (1 - b) * (gap[k] + gap[j]) / 2 + rng.normal(0, 0.4)
+            add(f"m{i}", k, 2018, ability - dip)
+            add(f"m{i}", j, 2021, ability)
+        return pd.DataFrame(rows, columns=["student", "degree", "grade", "entry", "course", "year", "transferred"])
+
+    def test_recovers_how_much_of_the_gap_the_same_student_meets(self):
+        for b in (0.0, 0.5, 1.0):
+            m, _ = ss.moves(self.records(b))
+            self.assertAlmostEqual(ss.slope(m)["b"], b, delta=0.12)
+
+    def test_a_fall_before_moving_goes_to_the_intercept(self):
+        x = ss.slope(ss.moves(self.records(0.5, dip=0.4))[0])
+        self.assertAlmostEqual(x["b"], 0.5, delta=0.12)
+        self.assertAlmostEqual(x["a"], 0.4, delta=0.1)
+
+    def test_students_who_move_are_not_in_the_degree_means(self):
+        d = self.records(0.5)
+        changed = d.copy()
+        changed.loc[changed["student"].str.startswith("m"), "grade"] -= 1.5
+        pd.testing.assert_series_equal(ss.moves(d)[1], ss.moves(changed)[1])
+
+    def test_permutation_finds_an_effect_only_when_there_is_one(self):
+        p = {b: ss.permutation(*ss.moves(self.records(b)), np.random.default_rng(0), 500) for b in (0.0, 1.0)}
+        self.assertLess(p[1.0], 0.01)
+        self.assertGreater(p[0.0], 0.05)
+
+    def test_verdict_follows_the_rules_fixed_before(self):
+        self.assertTrue(ss.verdict({"ci95": [-0.1, 0.4]}, {"ci95": [0.1, 0.5]}, 0.01).startswith("against"))
+        self.assertTrue(ss.verdict({"ci95": [0.1, 0.4]}, {"ci95": [0.1, 0.5]}, 0.01).startswith("against: most"))
+        self.assertTrue(ss.verdict({"ci95": [0.1, 0.9]}, {"ci95": [-0.1, 0.9]}, 0.01).startswith("unresolved"))
+        self.assertTrue(ss.verdict({"ci95": [0.6, 0.9]}, {"ci95": [0.5, 0.9]}, 0.01).startswith("for: most"))
 
 
 if __name__ == "__main__":

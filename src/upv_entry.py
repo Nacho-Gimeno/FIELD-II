@@ -44,8 +44,9 @@ RAW = ROOT / "data" / "raw" / "upv"
 plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False})
 
 
-def load() -> pd.DataFrame:
-    cols = {"dni_hash": "student", "tit_hash": "degree", "nota_asig_hash": "grade", "nota14_hash": "entry"}
+def load(extra: dict | None = None) -> pd.DataFrame:
+    """One row per student and course. `extra` maps other columns of the source to names (study 10)."""
+    cols = {"dni_hash": "student", "tit_hash": "degree", "nota_asig_hash": "grade", "nota14_hash": "entry"} | (extra or {})
     frames = []
     for year in (2018, 2021, 2022):
         path = RAW / f"dataset_{year}_hash.zip"

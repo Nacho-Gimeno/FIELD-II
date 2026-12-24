@@ -134,6 +134,9 @@ def us_records() -> dict:
         return grading_share(m["raw"].to_numpy(), m["cal"].to_numpy(), m["n"]), np.sqrt(np.average(m["raw"] ** 2, weights=m["n"])) / within
 
     s, gap = share(A)
+    t = g[~hidden]
+    free = sc.calibrate_free(t["s"].to_numpy(), t["ct"].to_numpy(), t["g"].to_numpy(), len(stud), t["ct"].max() + 1)
+    s_free = share(A.assign(calibrated=free[A.index]))[0]
     parts = [x for _, x in A.groupby("major")]
     boot = [share(pd.concat([(p := parts[i]).assign(major=f"{j}") for j, i in enumerate(rng.integers(0, len(parts), len(parts)))]))[0]
             for _ in range(200)]
@@ -150,7 +153,7 @@ def us_records() -> dict:
         acc = sc.accuracy(sc.pairs(g[hidden], B, None, rng), rng)
     finally:
         sc.RULES = keep
-    return {"grading_share": s, "grading_share_ci95": np.percentile(boot, [2.5, 97.5]).tolist(), "gap_sd": gap,
+    return {"grading_share": s, "grading_share_no_penalty": s_free, "grading_share_ci95": np.percentile(boot, [2.5, 97.5]).tolist(), "gap_sd": gap,
             "accuracy_by_lambda": acc}
 
 
@@ -214,7 +217,7 @@ def main() -> None:
     print(even.round(3).to_string())
     print(sim[(sim["sizes"] == "mixed (20-280)") & sim["gap_sd"].isin([0.25, 1.0]) & sim["share"].isin([0, 0.3, 0.5, 0.7, 1])].round(3).to_string())
     print(regret.round(3).to_string(), out["cells_where_half_is_worst"], "of", len(sim))
-    print("US", {k: us[k] for k in ("grading_share", "grading_share_ci95", "gap_sd")}, us["accuracy_by_lambda"]["pairs"])
+    print("US", {k: us[k] for k in ("grading_share", "grading_share_no_penalty", "grading_share_ci95", "gap_sd")}, us["accuracy_by_lambda"]["pairs"])
     print({k: (round(100 * r["gain_vs_raw"], 2), np.round(100 * np.array(r["gain_ci95"]), 2).tolist()) for k, r in us["accuracy_by_lambda"]["rules"].items()})
     print("UPV", upv)
 
